@@ -1,0 +1,11 @@
+{
+  "name": "powerid-loadtest",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/k6": "2.4.1",
+    "typescript": "7.0.2"
+  }
+}

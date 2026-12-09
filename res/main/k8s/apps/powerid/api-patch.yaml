@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  # DB wait (600s + 5s kill grace), API startup (300s), and image/scheduling margin.
+  progressDeadlineSeconds: 1200
+  # Startup runs schema changes and bootstrap; do not overlap application versions.
+  strategy:
+    type: Recreate
+  template:
+    spec:
+      initContainers:
+        - name: wait-for-database
+          image: mysql:8.4.13
+          command:
+            - sh
+            - -ec
+            - |
+              if timeout --kill-after=5s 600s sh -ec '
+                until mysql --protocol=TCP --connect-timeout=5 \
+                    --host="$MYSQL_HOST" --port="$MYSQL_PORT" \
+                    --user="$MYSQL_USER" --database="$MYSQL_DATABASE" \
+                    --execute="SELECT 1" > /dev/null 2>&1; do
+                  echo "Waiting for database readiness..."
+                  sleep 2
+                done
+              '; then
+                exit 0
+              fi
+              echo "Database readiness timed out." >&2
+              exit 1
+          envFrom:
+            - configMapRef:
+                name: database-config
+          env:
+            - name: MYSQL_HOST
+              value: db
+            - name: MYSQL_PORT
+              value: "3306"
+            - name: MYSQL_PWD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: MYSQL_PASSWORD
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+      containers:
+        - name: api
+          readinessProbe:
+            tcpSocket: null
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+          volumeMounts:
+            - name: title-imports
+              mountPath: /app/imports
+              readOnly: true
+      volumes:
+        - name: title-imports
+          configMap:
+            name: title-imports

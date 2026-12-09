@@ -1,0 +1,55 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: powerid
+
+resources:
+  - namespace.yaml
+  - ../../apps/powerid
+
+components:
+  - ../../components/ingress
+
+images:
+  # Replace with immutable tags or digests published to your registry.
+  - name: site-api
+    newName: registry.example.com/powerid/api
+    newTag: replace-me
+  - name: site-frontend
+    newName: registry.example.com/powerid/frontend
+    newTag: replace-me
+
+configMapGenerator:
+  - name: app-config
+    behavior: merge
+    literals:
+      - APP_ORIGIN=https://bnbn.nattoufu.com
+      - COOKIE_SECURE=true
+  - name: nginx-real-ip
+    files:
+      - 00-real-ip.conf
+
+patches:
+  - path: ingress-patch.yaml
+  - target:
+      kind: Deployment
+      name: frontend
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: frontend
+      spec:
+        template:
+          spec:
+            containers:
+              - name: frontend
+                volumeMounts:
+                  - name: nginx-real-ip
+                    mountPath: /etc/nginx/conf.d/00-real-ip.conf
+                    subPath: 00-real-ip.conf
+                    readOnly: true
+            volumes:
+              - name: nginx-real-ip
+                configMap:
+                  name: nginx-real-ip
