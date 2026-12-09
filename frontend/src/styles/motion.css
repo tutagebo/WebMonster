@@ -1,0 +1,81 @@
+@keyframes breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes sleep {
+  50% {
+    transform: translateY(2px) scaleY(0.98);
+  }
+}
+@keyframes jump {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-15px);
+  }
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+@keyframes workout {
+  50% {
+    transform: translateY(3px) scaleX(1.03);
+  }
+}
+@keyframes confused {
+  25% {
+    transform: rotate(-4deg);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes eat {
+  50% {
+    transform: translateY(3px);
+  }
+}
+@keyframes dance {
+  25% {
+    transform: translate(-4px, -5px) rotate(-4deg);
+  }
+  75% {
+    transform: translate(4px, -5px) rotate(4deg);
+  }
+}
+@keyframes mutate {
+  25% {
+    transform: translateY(-5px);
+  }
+  50% {
+    transform: translateY(-8px);
+    filter: drop-shadow(0 0 4px #ecd38f);
+  }
+  75% {
+    transform: translateY(-3px);
+  }
+}
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

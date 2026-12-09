@@ -1,0 +1,93 @@
+@font-face {
+  font-family: Dot;
+  src: url("/fonts/DotGothic16-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+:root {
+  font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  color: #283c3c;
+  background: #f0eedf;
+  font-synthesis: none;
+  --ink: #283c3c;
+  --paper: #faf7e9;
+  --line: #b7bba5;
+  --muted: #64776a;
+  --green: #507967;
+  --gold: #e3bb70;
+  --pixel: Dot, monospace;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  font-size: 15px;
+  line-height: 1.8;
+}
+button,
+input,
+textarea {
+  font: inherit;
+}
+button,
+a,
+input,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+button {
+  color: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #ad6e3f;
+  outline-offset: 4px;
+}
+img {
+  max-width: 100%;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--pixel);
+  font-weight: 400;
+  line-height: 1.5;
+}
+h1 {
+  font-size: 30px;
+  letter-spacing: 0.04em;
+}
+h2 {
+  font-size: 21px;
+}
+h3 {
+  font-size: 19px;
+}
+small {
+  font-size: 12px;
+}
+.pixel-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}

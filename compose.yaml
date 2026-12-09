@@ -1,0 +1,76 @@
+name: michica
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-michica}
+      MYSQL_USER: ${MYSQL_USER:-michica}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      TZ: UTC
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci", "--log-bin=mysql-bin", "--binlog-expire-logs-seconds=604800"]
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql --protocol=TCP -h127.0.0.1 -u$$MYSQL_USER -D$$MYSQL_DATABASE -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    networks: [data]
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        VITE_OPERATOR_CONTACT: ${OPERATOR_CONTACT:-}
+    restart: unless-stopped
+    environment:
+      DATABASE_DSN: "${MYSQL_USER:-michica}:${MYSQL_PASSWORD}@tcp(db:3306)/${MYSQL_DATABASE:-michica}?parseTime=true&loc=UTC&charset=utf8mb4"
+      APP_NAME: ${APP_NAME:-MICHICA}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      STOCK_LIMIT: ${STOCK_LIMIT:-4}
+      RECOVERY_HOURS: ${RECOVERY_HOURS:-4}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-120}
+      RATE_LIMIT_SECRET: ${RATE_LIMIT_SECRET:?Set RATE_LIMIT_SECRET in .env}
+      TRUST_PROXY: "true"
+      ASSETS_DIR: /app/frontend/assets/pixel-art/v1
+      FRONTEND_DIR: /app/frontend
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/app/healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [web, data]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_OPERATOR_CONTACT: ${OPERATOR_CONTACT:-}
+    restart: unless-stopped
+    ports: ["${PORT:-8080}:8080"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/nginx-health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [web]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  mysql_data:
+networks:
+  web:
+  data:
+    internal: true

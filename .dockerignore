@@ -1,0 +1,15 @@
+.git
+.runtime
+.env
+**/node_modules
+**/dist
+**/*.exe
+backups
+coverage
+**/coverage
+**/*.tsbuildinfo
+**/coverage.out
+**/coverage.html
+**/__pycache__
+**/*.pyc
+**/.venv

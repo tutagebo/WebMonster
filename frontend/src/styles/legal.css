@@ -1,0 +1,16 @@
+.legal h2 {
+  font-size: 20px;
+  margin: 30px 0 12px;
+}
+.legal p {
+  font-size: 14px;
+  line-height: 2.1;
+  color: #536b5c;
+}
+.legal > a {
+  display: inline-block;
+  margin-top: 28px;
+}
+.legal h1 {
+  font-size: 28px;
+}

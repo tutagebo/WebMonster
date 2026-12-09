@@ -1,0 +1,116 @@
+[
+  {
+    "actions": 14600,
+    "changes": {
+      "eyes": 263,
+      "horns": 80,
+      "mouth": 1581,
+      "organ": 131
+    },
+    "finalParams": {
+      "activity": 54.01364474509462,
+      "affection": 82.47288423601577,
+      "cold": -4.988769383894318,
+      "curiosity": 25.83028709945556,
+      "intelligence": 21.344012656589378,
+      "nutrition": 70.41711706317565,
+      "resistance": 28.933291647026838,
+      "sensitivity": 14.243420002211577,
+      "stability": 20.8312934468526,
+      "strength": 26.194461874135868,
+      "stress": -2.9376326515964037
+    },
+    "finalYearMutations": 381,
+    "mutations": 3669,
+    "policy": "positive",
+    "years": 10
+  },
+  {
+    "actions": 14600,
+    "changes": {
+      "eyes": 765,
+      "horns": 968,
+      "mouth": 84,
+      "organ": 899
+    },
+    "finalParams": {
+      "activity": 18.389336836325132,
+      "adaptation": 16.086751710381574,
+      "affection": -3.5870068945498,
+      "cold": 20.14418361063726,
+      "curiosity": 9.565351718799464,
+      "dark": 42.63896182374823,
+      "electric": 30.41123094968046,
+      "fear": 64.40548699336941,
+      "light": 25.670920350334917,
+      "negative": 100,
+      "resistance": 71.72882586691941,
+      "sensitivity": 18.9819434144839,
+      "stability": -6.434700684152627,
+      "stress": 90.07871781910264
+    },
+    "finalYearMutations": 366,
+    "mutations": 3640,
+    "policy": "negative",
+    "years": 10
+  },
+  {
+    "actions": 14600,
+    "changes": {
+      "eyes": 362,
+      "horns": 58,
+      "mouth": 93,
+      "organ": 876
+    },
+    "finalParams": {
+      "adaptation": 24.27309372513007,
+      "curiosity": 36.996752587154596,
+      "electric": 17.55344012062144,
+      "fear": 6.898351034357552,
+      "intelligence": 16.823782744864616,
+      "light": 60.98264112757504,
+      "mutation": 100,
+      "nutrition": 22.768704708911223,
+      "resistance": 2.037651866536618,
+      "sensitivity": 53.597103692625446,
+      "stability": -30.00587865962329
+    },
+    "finalYearMutations": 418,
+    "mutations": 4080,
+    "policy": "unknown",
+    "years": 10
+  },
+  {
+    "actions": 14600,
+    "changes": {
+      "eyes": 398,
+      "horns": 320,
+      "mouth": 486,
+      "organ": 668
+    },
+    "finalParams": {
+      "activity": 35.18194602552027,
+      "adaptation": 8.08920184242321,
+      "affection": 36.288519162042945,
+      "cold": 23.57402007406472,
+      "curiosity": 55.3801195909637,
+      "dark": -3.598046519046023,
+      "electric": 12.215464049737461,
+      "fear": 11.629573316900984,
+      "intelligence": 16.218724409691053,
+      "light": 47.02795885841273,
+      "mutation": 69.54187299730835,
+      "negative": 35.997148743748085,
+      "nutrition": 14.39254034709629,
+      "resistance": 15.67521190931617,
+      "sensitivity": 55.15934114874228,
+      "stability": -6.58199876192576,
+      "strength": 22.51383110844946,
+      "stress": 15.848117413460203
+    },
+    "finalYearMutations": 393,
+    "mutations": 3902,
+    "policy": "random",
+    "years": 10
+  }
+]

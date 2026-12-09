@@ -1,0 +1,37 @@
+.my-rooms {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin: 30px 0;
+}
+.my-room {
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  text-decoration: none;
+  text-align: center;
+  padding-bottom: 24px;
+  box-shadow: 4px 4px 0 #c8c8ad;
+}
+.my-room:hover {
+  background: #e7e9d1;
+}
+.my-room .creature {
+  width: 210px;
+}
+.my-room h2 {
+  font-size: 20px;
+  padding: 0 18px;
+  overflow-wrap: anywhere;
+}
+.my-room p {
+  font-size: 13px;
+  margin: 10px 0;
+}
+.my-room small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.logout {
+  font-size: 12px;
+  margin-top: 25px;
+}

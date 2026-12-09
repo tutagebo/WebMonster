@@ -1,0 +1,97 @@
+.history-page > h1 {
+  font-size: 29px;
+}
+.history-page > p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 12px;
+}
+.tabs {
+  display: flex;
+  gap: 7px;
+  margin: 30px 0 25px;
+  border-bottom: 2px solid var(--ink);
+}
+.tabs button {
+  font-family: var(--pixel);
+  background: #e4e5d0;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  padding: 10px 24px;
+}
+.tabs button.active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.timeline {
+  display: grid;
+  gap: 26px;
+}
+.evolution {
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+.evolution-date {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  background: #e1e5ce;
+  padding: 9px 15px;
+  font-size: 11px;
+}
+.evolution-date > .pixel-icon {
+  width: 21px;
+  height: 21px;
+}
+.evolution-date > span {
+  margin-left: auto;
+}
+.evolution-body {
+  display: flex;
+  align-items: center;
+  padding: 15px 26px 20px;
+  gap: 30px;
+}
+.evolution-images {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-shrink: 0;
+}
+.evolution-images > div {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+.evolution-images .creature {
+  width: 150px;
+  background: #e8ead7;
+}
+.evolution-images > div > span {
+  font: 9px var(--pixel);
+  margin-top: 5px;
+  color: var(--muted);
+}
+.change-symbol {
+  font-size: 19px;
+  color: #8f9c78;
+}
+.evolution-body h2 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+.evolution-body p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 15px;
+}
+.evolution-body small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.load-more {
+  display: flex;
+  margin: 30px auto;
+}

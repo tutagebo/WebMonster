@@ -1,0 +1,84 @@
+.modal {
+  max-width: 480px;
+  width: calc(100% - 32px);
+  max-height: 90dvh;
+  padding: 0;
+  border: 3px solid var(--ink);
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 7px 7px 0 #192b2b66;
+}
+.modal::backdrop {
+  background: #1a302bad;
+}
+.modal .window-title > button {
+  background: transparent;
+  border: 0;
+  color: var(--paper);
+  font-size: 23px;
+  line-height: 1;
+  padding: 0 2px;
+  min-width: 30px;
+  min-height: 30px;
+}
+.modal-body {
+  padding: 24px;
+}
+.modal-body > p {
+  font-size: 13px;
+  line-height: 2;
+  margin-bottom: 16px;
+}
+.modal-body .note {
+  margin-top: 24px;
+  margin-bottom: 0;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+.toggle input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--green);
+}
+.share-preview {
+  display: flex;
+  align-items: center;
+  background: #e0e5cc;
+  border: 1px solid var(--line);
+  margin-bottom: 20px;
+  padding: 0 10px;
+  gap: 10px;
+}
+.share-preview > .creature {
+  width: 160px;
+  flex-shrink: 0;
+}
+.share-preview > p {
+  font-family: var(--pixel);
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.share-preview small {
+  display: block;
+  font-family: sans-serif;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 7px;
+}
+.share-message {
+  font-size: 11px !important;
+  color: var(--muted);
+  border-top: 1px dashed var(--line);
+  padding-top: 14px;
+  margin-top: 18px;
+}
+.download-link {
+  font-size: 12px;
+  display: block;
+  margin: 20px 0 10px;
+}

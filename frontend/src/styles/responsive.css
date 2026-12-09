@@ -1,0 +1,614 @@
+@media (min-width: 1400px) {
+  .page {
+    padding-top: 43px;
+  }
+  .home {
+    padding-top: 72px;
+  }
+  .room-heading {
+    margin-bottom: 30px;
+  }
+  .scene-label {
+    font-size: 10px;
+  }
+}
+@media (max-width: 1050px) {
+  .header-inner {
+    gap: 25px;
+    padding: 0 25px;
+  }
+  .header-inner nav {
+    gap: 20px;
+  }
+  .header-actions {
+    gap: 12px;
+  }
+  .page {
+    padding-left: 25px;
+    padding-right: 25px;
+  }
+  .room-grid {
+    gap: 20px;
+    grid-template-columns: 1.1fr 1fr;
+  }
+  .care-panel {
+    padding: 16px 15px;
+  }
+  .home-hero {
+    gap: 30px;
+  }
+  .hero-copy h1 {
+    font-size: 36px;
+  }
+  .hero-copy .button {
+    font-size: 13px;
+    padding: 12px 15px;
+  }
+  .intro-strip {
+    gap: 12px;
+  }
+  .intro-strip > div {
+    gap: 8px;
+  }
+  .intro-strip strong {
+    font-size: 14px;
+  }
+  .intro-strip span {
+    font-size: 10px;
+  }
+  .home-bottom {
+    padding-left: 0;
+    padding-right: 0;
+    gap: 30px;
+  }
+  .home-bottom h2 {
+    font-size: 24px;
+  }
+  .evolution-body {
+    gap: 20px;
+  }
+  .evolution-images .creature {
+    width: 125px;
+  }
+  .countdown {
+    font-size: 18px;
+  }
+  .scene-subtitle {
+    font-size: 6px;
+  }
+}
+@media (max-width: 760px) {
+  body {
+    font-size: 14px;
+  }
+  .site-header {
+    height: 76px;
+    border-bottom-width: 4px;
+  }
+  .header-inner {
+    padding: 0 18px;
+    gap: 10px;
+  }
+  .brand {
+    gap: 7px;
+  }
+  .brand > .pixel-icon {
+    width: 35px;
+    height: 35px;
+  }
+  .brand > span {
+    font-size: 23px;
+  }
+  .brand small {
+    font-size: 8px;
+    margin-top: 5px;
+  }
+  .header-inner nav {
+    gap: 18px;
+  }
+  .header-inner nav a {
+    font-size: 11px;
+  }
+  .header-inner nav a:nth-child(2) {
+    display: none;
+  }
+  .header-actions {
+    gap: 10px;
+  }
+  .header-actions .icon-button {
+    display: none;
+  }
+  .account-button {
+    font-size: 11px;
+  }
+  .account-button .pixel-icon {
+    width: 20px;
+    height: 20px;
+  }
+  .page {
+    padding: 24px 18px 42px;
+  }
+  .home {
+    padding-top: 30px;
+  }
+  .home-hero {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .hero-copy {
+    padding: 0 5px;
+  }
+  .hero-copy h1 {
+    font-size: 34px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+  .hero-copy .eyebrow {
+    font-size: 10px;
+  }
+  .hero-description {
+    font-size: 13px;
+    line-height: 1.9;
+    margin-bottom: 22px;
+  }
+  .hero-copy .button {
+    font-size: 14px;
+  }
+  .hero-copy .microcopy {
+    font-size: 11px;
+    margin-top: 10px;
+  }
+  .hero-window {
+    box-shadow: 4px 4px 0 #c8c8ae;
+  }
+  .hero-window-bottom {
+    font-size: 10px;
+    padding: 10px 12px;
+  }
+  .intro-strip {
+    margin-top: 32px;
+    padding: 20px 0;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .intro-strip > div {
+    justify-content: flex-start;
+    gap: 17px;
+    padding: 0 15px;
+  }
+  .intro-strip > div:not(:last-child) {
+    border: 0;
+  }
+  .intro-strip strong {
+    font-size: 16px;
+  }
+  .intro-strip span {
+    font-size: 11px;
+  }
+  .home-bottom {
+    grid-template-columns: 1fr;
+    padding: 35px 5px 0;
+    gap: 40px;
+  }
+  .home-bottom h2 {
+    font-size: 24px;
+  }
+  .home-bottom p {
+    font-size: 13px;
+  }
+  .field-note {
+    margin: 0 auto;
+    width: 100%;
+    max-width: 320px;
+    padding: 25px;
+  }
+  .breadcrumbs {
+    margin-bottom: 19px;
+    font-size: 10px;
+    gap: 10px;
+  }
+  .room-heading {
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .room-heading h1 {
+    font-size: 25px;
+  }
+  .room-heading .eyebrow {
+    font-size: 9px;
+  }
+  .room-heading p:last-child {
+    font-size: 11px;
+    line-height: 1.8;
+  }
+  .room-tools {
+    width: 100%;
+    justify-content: flex-end;
+    margin-top: 0;
+  }
+  .room-tools .icon-button {
+    min-height: 34px;
+    min-width: 34px;
+    padding: 5px;
+  }
+  .room-tools .pixel-icon {
+    width: 22px;
+    height: 22px;
+  }
+  .room-tools .button {
+    min-height: 34px;
+  }
+  .room-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .habitat {
+    border-width: 2px;
+    box-shadow: 4px 4px 0 #c5c7af;
+  }
+  .window-title {
+    font-size: 11px;
+    min-height: 31px;
+    padding: 4px 10px;
+  }
+  .specimen-info {
+    padding: 11px 15px;
+  }
+  .specimen-info h2 {
+    font-size: 22px;
+  }
+  .specimen-caption {
+    font-size: 7px;
+  }
+  .age-badge {
+    font-size: 10px;
+  }
+  .observation {
+    margin: 0 12px 10px;
+    min-height: 76px;
+    padding: 10px 12px;
+  }
+  .observation p {
+    font-size: 12px;
+  }
+  .specimen-stats {
+    font-size: 10px;
+    padding-bottom: 8px;
+  }
+  .specimen-stats strong {
+    font-size: 17px;
+  }
+  .care-panel {
+    padding: 18px 17px 14px;
+  }
+  .care-heading h2 {
+    font-size: 21px;
+  }
+  .energy {
+    margin-top: 15px;
+    margin-bottom: 17px;
+  }
+  .hearts .pixel-icon {
+    width: 29px;
+    height: 29px;
+  }
+  .care-status {
+    padding: 12px;
+  }
+  .care-status strong {
+    font-size: 15px;
+  }
+  .care-status span {
+    font-size: 11px;
+  }
+  .choice-caption {
+    font-size: 12px;
+  }
+  .choice-caption > span:last-child {
+    font-size: 8px;
+  }
+  .choices {
+    gap: 12px;
+  }
+  .action-card {
+    min-height: 150px;
+    padding: 14px 10px 12px;
+  }
+  .action-card .pixel-icon {
+    width: 42px;
+    height: 42px;
+  }
+  .action-card strong {
+    font-size: 14px;
+  }
+  .action-card > span {
+    font-size: 11px;
+  }
+  .choice-footnote {
+    font-size: 10px;
+  }
+  .care-rule p {
+    font-size: 11px;
+  }
+  .recent-section {
+    margin-top: 33px;
+  }
+  .section-heading {
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .section-heading h2 {
+    font-size: 18px;
+  }
+  .section-heading > a {
+    font-size: 10px;
+    white-space: nowrap;
+    padding-top: 4px;
+  }
+  .section-heading h2 > .pixel-icon {
+    width: 24px;
+    height: 24px;
+  }
+  .care-record {
+    padding: 13px 12px;
+    gap: 11px;
+    flex-wrap: wrap;
+  }
+  .care-record > .pixel-icon {
+    width: 27px;
+    height: 27px;
+  }
+  .care-record > div {
+    flex-basis: calc(100% - 48px);
+  }
+  .care-record strong {
+    font-size: 12px;
+  }
+  .care-record p {
+    font-size: 11px;
+  }
+  .care-record time {
+    margin-left: 38px;
+    font-size: 9px;
+  }
+  .resting {
+    min-height: 230px;
+  }
+  .countdown {
+    font-size: 23px;
+  }
+  .discovery {
+    padding: 12px;
+  }
+  .empty-note {
+    padding: 28px 16px;
+    gap: 14px;
+  }
+  .empty-note p {
+    font-size: 12px;
+  }
+  .scene-label {
+    font-size: 7px;
+    padding: 3px 6px;
+    left: 9px;
+    top: 9px;
+  }
+  .scene-subtitle {
+    font-size: 5px;
+    right: 9px;
+    top: 11px;
+  }
+  .scene-corner {
+    font-size: 7px;
+    bottom: 8px;
+    right: 9px;
+  }
+  .live-light {
+    width: 4px;
+    height: 4px;
+  }
+  .history-page > h1 {
+    font-size: 25px;
+  }
+  .history-page > p:not(.eyebrow) {
+    font-size: 12px;
+  }
+  .tabs {
+    margin: 25px 0 20px;
+  }
+  .tabs button {
+    padding: 10px 20px;
+    font-size: 13px;
+  }
+  .evolution-date {
+    padding: 8px 10px;
+    font-size: 9px;
+    gap: 7px;
+  }
+  .evolution-date > .pixel-icon {
+    width: 18px;
+    height: 18px;
+  }
+  .evolution-body {
+    flex-direction: column;
+    padding: 14px 16px 20px;
+    gap: 17px;
+  }
+  .evolution-images .creature {
+    width: 130px;
+  }
+  .evolution-images {
+    gap: 10px;
+  }
+  .evolution-body h2 {
+    font-size: 18px;
+  }
+  .evolution-body p {
+    font-size: 12px;
+  }
+  .evolution-body small {
+    font-size: 9px;
+  }
+  .page.narrow {
+    padding: 38px 22px;
+  }
+  .page.narrow h1 {
+    font-size: 27px;
+  }
+  .form-window form {
+    padding: 23px 20px;
+  }
+  .form-label {
+    font-size: 14px;
+  }
+  .form-label input,
+  .form-label textarea {
+    font-size: 16px;
+  }
+  .form-actions > .button {
+    font-size: 14px;
+    padding: 11px 15px;
+  }
+  .my-rooms {
+    grid-template-columns: 1fr;
+    gap: 23px;
+  }
+  .my-room .creature {
+    width: 190px;
+  }
+  .page > .section-heading:has(h1) {
+    flex-direction: column;
+    gap: 20px;
+  }
+  .section-heading h1 {
+    font-size: 25px;
+  }
+  .modal-body {
+    padding: 21px 18px;
+  }
+  .modal-body > p {
+    font-size: 13px;
+  }
+  .share-preview > .creature {
+    width: 135px;
+  }
+  .share-preview > p {
+    font-size: 16px;
+  }
+  .site-footer {
+    padding-top: 27px;
+  }
+  .site-footer > div {
+    gap: 21px;
+    font-size: 10px;
+  }
+  .site-footer .text-button {
+    font-size: 10px;
+  }
+}
+.room-grid > *,
+.home-hero > *,
+.intro-strip > div,
+.specimen-info > div,
+.care-status > div,
+.evolution-body > div {
+  min-width: 0;
+}
+.room-grid {
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+}
+.mobile-care-shortcut {
+  display: none;
+}
+@media (max-width: 760px) {
+  .room-grid,
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .room-heading > div:first-child {
+    min-width: 0;
+    width: 100%;
+  }
+  .header-inner {
+    padding: 0 14px;
+    gap: 8px;
+  }
+  .header-inner nav {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .brand > span {
+    font-size: 21px;
+  }
+  .account-button {
+    gap: 5px;
+    font-size: 10px;
+  }
+  .room-page {
+    padding-top: 16px;
+    padding-bottom: 90px;
+  }
+  .room-page .breadcrumbs {
+    margin-bottom: 12px;
+  }
+  .room-heading {
+    margin-bottom: 15px;
+    gap: 8px;
+  }
+  .room-heading h1 {
+    font-size: 23px;
+  }
+  .room-heading p:last-child {
+    font-size: 11px;
+  }
+  .room-tools {
+    margin-top: 0;
+  }
+  .age-badge {
+    font-size: 9px;
+    padding: 3px 5px;
+  }
+  .specimen-info h2 {
+    font-size: 20px;
+  }
+  .mobile-care-shortcut {
+    display: flex;
+    position: fixed;
+    z-index: 10;
+    left: 18px;
+    right: 18px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border: 2px solid var(--ink);
+    background: var(--gold);
+    box-shadow: 3px 3px 0 var(--ink);
+    padding: 9px 15px;
+    text-decoration: none;
+    font: 14px var(--pixel);
+    min-height: 48px;
+  }
+  .mobile-care-shortcut span {
+    font-size: 11px;
+  }
+  .care-panel {
+    scroll-margin-top: 15px;
+  }
+  .choices {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.care-feedback {
+  padding: 12px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}

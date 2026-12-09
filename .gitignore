@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+node_modules/
+frontend/dist/
+frontend/.prerender/
+.tools/
+.runtime/
+coverage/
+*.exe
+*.test
+*.log
+*.tsbuildinfo
+playwright-report/
+test-results/

@@ -1,0 +1,1622 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>api: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">michica/internal/api/og.go (59.1%)</option>
+				
+				<option value="file1">michica/internal/api/rooms.go (76.9%)</option>
+				
+				<option value="file2">michica/internal/api/server.go (76.0%)</option>
+				
+				<option value="file3">michica/internal/game/game.go (94.1%)</option>
+				
+				<option value="file4">michica/internal/store/store.go (78.7%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package api
+
+import (
+        "encoding/json"
+        "fmt"
+        "html"
+        "image"
+        "image/color"
+        "image/draw"
+        "image/png"
+        "michica/internal/game"
+        "net/http"
+        "os"
+        "path/filepath"
+        "strconv"
+        "strings"
+)
+
+type palette struct {
+        Colors []string `json:"colors"`
+}
+type bodyManifest struct {
+        Anchors map[string][2]int   `json:"anchors"`
+        Eyes    map[string][][2]int `json:"eyes"`
+}
+type manifest struct {
+        Palettes   []palette               `json:"palettes"`
+        BaseColors []string                `json:"baseColors"`
+        Bodies     map[string]bodyManifest `json:"bodies"`
+        Layers     []string                `json:"layers"`
+}
+
+func rgba(hex string) color.NRGBA <span class="cov8" title="1">{
+        v, _ := strconv.ParseUint(strings.TrimPrefix(hex, "#"), 16, 32)
+        return color.NRGBA{uint8(v &gt;&gt; 16), uint8(v &gt;&gt; 8), uint8(v), 255}
+}</span>
+func (s *Server) sprite(g game.Gene) (*image.NRGBA, error) <span class="cov8" title="1">{
+        if !game.Valid(g) </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("unsupported gene version")
+        }</span>
+        <span class="cov8" title="1">raw, e := os.ReadFile(filepath.Join(s.Assets, "manifests/parts.json"))
+        if e != nil </span><span class="cov0" title="0">{
+                return nil, e
+        }</span>
+        <span class="cov8" title="1">var m manifest
+        if e = json.Unmarshal(raw, &amp;m); e != nil </span><span class="cov0" title="0">{
+                return nil, e
+        }</span>
+        <span class="cov8" title="1">out := image.NewNRGBA(image.Rect(0, 0, 128, 128))
+        load := func(kind string, id int) (*image.NRGBA, error) </span><span class="cov8" title="1">{
+                f, e := os.Open(filepath.Join(s.Assets, "creatures", kind, strconv.Itoa(id)+".png"))
+                if e != nil </span><span class="cov0" title="0">{
+                        return nil, e
+                }</span>
+                <span class="cov8" title="1">defer f.Close()
+                src, e := png.Decode(f)
+                if e != nil </span><span class="cov0" title="0">{
+                        return nil, e
+                }</span>
+                <span class="cov8" title="1">im := image.NewNRGBA(src.Bounds())
+                draw.Draw(im, im.Bounds(), src, image.Point{}, draw.Src)
+                for y := 0; y &lt; 64; y++ </span><span class="cov8" title="1">{
+                        for x := 0; x &lt; 64; x++ </span><span class="cov8" title="1">{
+                                c := im.NRGBAAt(x, y)
+                                for i, base := range m.BaseColors </span><span class="cov8" title="1">{
+                                        b := rgba(base)
+                                        if c.R == b.R &amp;&amp; c.G == b.G &amp;&amp; c.B == b.B &amp;&amp; c.A &gt; 0 </span><span class="cov8" title="1">{
+                                                t := rgba(m.Palettes[g.Palette].Colors[i])
+                                                t.A = c.A
+                                                im.SetNRGBA(x, y, t)
+                                                break</span>
+                                        }
+                                }
+                        }
+                }
+                <span class="cov8" title="1">return im, nil</span>
+        }
+        <span class="cov8" title="1">if !g.Hatched </span><span class="cov0" title="0">{
+                im, e := load("eggs", g.Egg)
+                if e != nil </span><span class="cov0" title="0">{
+                        return nil, e
+                }</span>
+                <span class="cov0" title="0">draw.Draw(out, image.Rect(32, 28, 96, 92), im, image.Point{}, draw.Over)
+                return out, nil</span>
+        }
+        <span class="cov8" title="1">ids := map[string]int{"bodies": g.Body, "eyes": g.Eyes, "mouths": g.Mouth, "arms": g.Arms, "legs": g.Legs, "ears": g.Ears, "horns": g.Horns, "wings": g.Wings, "tails": g.Tail, "tentacles": g.Tentacles, "patterns": g.Pattern, "organs": g.Organ}
+        b := m.Bodies[strconv.Itoa(g.Body)]
+        body, e := load("bodies", g.Body)
+        if e != nil </span><span class="cov0" title="0">{
+                return nil, e
+        }</span>
+        <span class="cov8" title="1">for _, kind := range m.Layers </span><span class="cov8" title="1">{
+                if ids[kind] == 0 </span><span class="cov8" title="1">{
+                        continue</span>
+                }
+                <span class="cov8" title="1">im, e := load(kind, ids[kind])
+                if e != nil </span><span class="cov0" title="0">{
+                        return nil, e
+                }</span>
+                <span class="cov8" title="1">if kind == "patterns" </span><span class="cov8" title="1">{
+                        for y := 0; y &lt; 64; y++ </span><span class="cov8" title="1">{
+                                for x := 0; x &lt; 64; x++ </span><span class="cov8" title="1">{
+                                        if body.NRGBAAt(x, y).A == 0 || body.NRGBAAt(x, y) == rgba(m.Palettes[g.Palette].Colors[0]) </span><span class="cov8" title="1">{
+                                                im.SetNRGBA(x, y, color.NRGBA{})
+                                        }</span>
+                                }
+                        }
+                }
+                <span class="cov8" title="1">positions := [][2]int{b.Anchors[kind]}
+                if kind == "eyes" </span><span class="cov8" title="1">{
+                        positions = b.Eyes[strconv.Itoa(g.EyeCount)]
+                }</span>
+                <span class="cov8" title="1">for _, p := range positions </span><span class="cov8" title="1">{
+                        draw.Draw(out, image.Rect(p[0], p[1]-4, p[0]+64, p[1]+60), im, image.Point{}, draw.Over)
+                }</span>
+        }
+        <span class="cov8" title="1">if g.Size != 2 </span><span class="cov0" title="0">{
+                scaled := image.NewNRGBA(out.Bounds())
+                size := 112
+                if g.Size == 3 </span><span class="cov0" title="0">{
+                        size = 140
+                }</span>
+                <span class="cov0" title="0">offset := (128 - size) / 2
+                for y := 0; y &lt; 128; y++ </span><span class="cov0" title="0">{
+                        for x := 0; x &lt; 128; x++ </span><span class="cov0" title="0">{
+                                sx := (x - offset) * 128 / size
+                                sy := (y - offset) * 128 / size
+                                if sx &gt;= 0 &amp;&amp; sx &lt; 128 &amp;&amp; sy &gt;= 0 &amp;&amp; sy &lt; 128 </span><span class="cov0" title="0">{
+                                        scaled.SetNRGBA(x, y, out.NRGBAAt(sx, sy))
+                                }</span>
+                        }
+                }
+                <span class="cov0" title="0">out = scaled</span>
+        }
+        <span class="cov8" title="1">return out, nil</span>
+}
+func (s *Server) roomState(r *http.Request, id string) (string, string, game.State, error) <span class="cov8" title="1">{
+        var name, cn string
+        var raw []byte
+        var st game.State
+        e := s.Store.DB.QueryRowContext(r.Context(), "SELECT name,creature_name,state FROM rooms WHERE id=?", id).Scan(&amp;name, &amp;cn, &amp;raw)
+        if e == nil </span><span class="cov8" title="1">{
+                e = json.Unmarshal(raw, &amp;st)
+        }</span>
+        <span class="cov8" title="1">return name, cn, st, e</span>
+}
+func (s *Server) ogImage(w http.ResponseWriter, r *http.Request) <span class="cov8" title="1">{
+        limited, limitErr := s.limited(r, "og", 30)
+        if limitErr != nil </span><span class="cov0" title="0">{
+                http.Error(w, "image unavailable", 503)
+                return
+        }</span>
+        <span class="cov8" title="1">if limited </span><span class="cov0" title="0">{
+                w.Header().Set("Retry-After", "60")
+                http.Error(w, "please try again later", 429)
+                return
+        }</span>
+        <span class="cov8" title="1">id := strings.TrimSuffix(r.PathValue("id"), ".png")
+        _, _, st, e := s.roomState(r, id)
+        if e != nil </span><span class="cov0" title="0">{
+                http.NotFound(w, r)
+                return
+        }</span>
+        <span class="cov8" title="1">sprite, e := s.sprite(st.Gene)
+        if e != nil </span><span class="cov0" title="0">{
+                http.Error(w, "image unavailable", 500)
+                return
+        }</span>
+        <span class="cov8" title="1">out := image.NewNRGBA(image.Rect(0, 0, 1200, 630))
+        draw.Draw(out, out.Bounds(), image.NewUniform(rgba("#e9e5cf")), image.Point{}, draw.Src)
+        for y := 20; y &lt; 630; y += 24 </span><span class="cov8" title="1">{
+                for x := 20; x &lt; 1200; x += 24 </span><span class="cov8" title="1">{
+                        out.SetNRGBA(x, y, rgba("#c4cbb2"))
+                }</span>
+        }
+        <span class="cov8" title="1">draw.Draw(out, image.Rect(50, 40, 1150, 590), image.NewUniform(rgba("#283c3c")), image.Point{}, draw.Src)
+        draw.Draw(out, image.Rect(58, 48, 1142, 582), image.NewUniform(rgba("#b6c6ae")), image.Point{}, draw.Src)
+        // Nearest-neighbor 4×: share images include the exact versioned current creature.
+        for y := 0; y &lt; 512; y++ </span><span class="cov8" title="1">{
+                for x := 0; x &lt; 512; x++ </span><span class="cov8" title="1">{
+                        c := sprite.NRGBAAt(x/4, y/4)
+                        if c.A &gt; 0 </span><span class="cov8" title="1">{
+                                out.SetNRGBA(344+x, 36+y, c)
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                draw.Draw(out, image.Rect(516+i*44, 530, 544+i*44, 538), image.NewUniform(rgba("#6c8e7b")), image.Point{}, draw.Src)
+        }</span>
+        <span class="cov8" title="1">w.Header().Set("Content-Type", "image/png")
+        w.Header().Set("Cache-Control", "public,max-age=60")
+        _ = png.Encode(w, out)</span>
+}
+func (s *Server) roomHTML(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        id := r.PathValue("id")
+        name, cn, _, e := s.roomState(r, id)
+        if e != nil </span><span class="cov0" title="0">{
+                http.NotFound(w, r)
+                return
+        }</span>
+        <span class="cov0" title="0">source, e := os.ReadFile(filepath.Join(s.Frontend, "index.html"))
+        if e != nil </span><span class="cov0" title="0">{
+                http.Error(w, "frontend build required", 503)
+                return
+        }</span>
+        <span class="cov0" title="0">escape := html.EscapeString
+        title := escape(name + " | " + s.AppName)
+        description := escape(cn + "を、いっしょに育てよう。誰も未来の姿を知らない生命体。")
+        roomURL := escape(s.PublicURL + "/rooms/" + id)
+        og := escape(s.PublicURL + "/og/" + id + ".png")
+        tags := fmt.Sprintf(`&lt;meta property="og:type" content="website"&gt;&lt;meta property="og:title" content="%s"&gt;&lt;meta property="og:description" content="%s"&gt;&lt;meta property="og:url" content="%s"&gt;&lt;meta property="og:image" content="%s"&gt;&lt;meta property="og:image:width" content="1200"&gt;&lt;meta property="og:image:height" content="630"&gt;&lt;meta name="twitter:card" content="summary_large_image"&gt;`, title, description, roomURL, og)
+        page := strings.Replace(string(source), "&lt;/head&gt;", tags+"&lt;/head&gt;", 1)
+        start := strings.Index(page, "&lt;title&gt;")
+        end := strings.Index(page, "&lt;/title&gt;")
+        if start &gt;= 0 &amp;&amp; end &gt; start </span><span class="cov0" title="0">{
+                page = page[:start] + "&lt;title&gt;" + title + page[end:]
+        }</span>
+        <span class="cov0" title="0">w.Header().Set("Content-Type", "text/html; charset=utf-8")
+        w.Header().Set("Cache-Control", "no-cache")
+        _, _ = w.Write([]byte(page))</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package api
+
+import (
+        "context"
+        "database/sql"
+        "encoding/json"
+        "errors"
+        "michica/internal/game"
+        "net/http"
+        "strconv"
+        "time"
+)
+
+type lockedRoom struct {
+        ID           string
+        Name         string
+        CreatureName string
+        Description  string
+        Owner        sql.NullString
+        Official     bool
+        State        game.State
+}
+type participation struct {
+        Day      string
+        Used     int
+        Last     sql.NullTime
+        OfferID  sql.NullString
+        Offer    []game.Action
+        Consumed bool
+}
+
+func (s *Server) lockRoom(ctx context.Context, tx *sql.Tx, id identity, rid string) (lockedRoom, participation, error) <span class="cov8" title="1">{
+        var room lockedRoom
+        var p participation
+        if e := lockIdentity(ctx, tx, id); e != nil </span><span class="cov0" title="0">{
+                return room, p, e
+        }</span>
+        <span class="cov8" title="1">var raw []byte
+        e := tx.QueryRowContext(ctx, "SELECT id,name,creature_name,description,owner_id,official,state FROM rooms WHERE id=? FOR UPDATE", rid).Scan(&amp;room.ID, &amp;room.Name, &amp;room.CreatureName, &amp;room.Description, &amp;room.Owner, &amp;room.Official, &amp;raw)
+        if errors.Is(e, sql.ErrNoRows) </span><span class="cov0" title="0">{
+                return room, p, fail(404, "研究室が見つかりません。URLを確認してください。")
+        }</span>
+        <span class="cov8" title="1">if e != nil </span><span class="cov0" title="0">{
+                return room, p, e
+        }</span>
+        <span class="cov8" title="1">if e = json.Unmarshal(raw, &amp;room.State); e != nil </span><span class="cov0" title="0">{
+                return room, p, e
+        }</span>
+        <span class="cov8" title="1">_, e = tx.ExecContext(ctx, "INSERT IGNORE INTO participation(user_id,room_id,care_day) VALUES(?,?,?)", id.User, rid, game.Day(s.Now()))
+        if e != nil </span><span class="cov0" title="0">{
+                return room, p, e
+        }</span>
+        <span class="cov8" title="1">var offer []byte
+        e = tx.QueryRowContext(ctx, "SELECT care_day,used_count,last_care,offer_id,offer,consumed FROM participation WHERE user_id=? AND room_id=? FOR UPDATE", id.User, rid).Scan(&amp;p.Day, &amp;p.Used, &amp;p.Last, &amp;p.OfferID, &amp;offer, &amp;p.Consumed)
+        if e != nil </span><span class="cov0" title="0">{
+                return room, p, e
+        }</span>
+        <span class="cov8" title="1">if len(offer) &gt; 0 </span><span class="cov8" title="1">{
+                e = json.Unmarshal(offer, &amp;p.Offer)
+        }</span>
+        <span class="cov8" title="1">return room, p, e</span>
+}
+func (s *Server) allowance(p participation) game.Allowance <span class="cov8" title="1">{
+        var last *time.Time
+        if p.Last.Valid </span><span class="cov8" title="1">{
+                last = &amp;p.Last.Time
+        }</span>
+        <span class="cov8" title="1">return game.Availability(s.Now(), p.Day, p.Used, last, s.Store.Limits)</span>
+}
+func (s *Server) room(w http.ResponseWriter, r *http.Request, id identity, rid string) error <span class="cov8" title="1">{
+        tx, e := s.Store.DB.BeginTx(r.Context(), nil)
+        if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">defer tx.Rollback()
+        room, p, e := s.lockRoom(r.Context(), tx, id, rid)
+        if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">allowance := s.allowance(p)
+        choices := []game.PublicAction{}
+        offerID := ""
+        if allowance.Ready </span><span class="cov8" title="1">{
+                if !p.OfferID.Valid || p.Consumed || len(p.Offer) != 4 </span><span class="cov8" title="1">{
+                        p.Offer, e = game.Draw(s.Store.Actions, room.State, s.Now(), game.RNG())
+                        if e != nil </span><span class="cov0" title="0">{
+                                return e
+                        }</span>
+                        <span class="cov8" title="1">p.OfferID = sql.NullString{String: random(16), Valid: true}
+                        p.Consumed = false
+                        raw, _ := json.Marshal(p.Offer)
+                        if _, e = tx.ExecContext(r.Context(), "UPDATE participation SET offer_id=?,offer=?,consumed=FALSE WHERE user_id=? AND room_id=?", p.OfferID.String, raw, id.User, rid); e != nil </span><span class="cov0" title="0">{
+                                return e
+                        }</span>
+                }
+                <span class="cov8" title="1">offerID = p.OfferID.String
+                for _, a := range p.Offer </span><span class="cov8" title="1">{
+                        choices = append(choices, a.Public())
+                }</span>
+        }
+        <span class="cov8" title="1">var favorite bool
+        if e = tx.QueryRowContext(r.Context(), "SELECT EXISTS(SELECT 1 FROM favorites WHERE user_id=? AND room_id=?)", id.User, rid).Scan(&amp;favorite); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if e = tx.Commit(); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">care, e := s.careRecords(r.Context(), rid, 0, 8)
+        if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">age := max(0, int(s.Now().Sub(room.State.Born).Hours()/24))
+        dormant := s.Now().Sub(room.State.LastCare) &gt; 7*24*time.Hour
+        respond(w, 200, map[string]any{"id": room.ID, "name": room.Name, "creatureName": room.CreatureName, "description": room.Description, "official": room.Official, "owner": id.Auth &amp;&amp; room.Owner.String == id.User, "favorite": favorite, "gene": room.State.Gene, "total": room.State.Total, "born": room.State.Born, "ageDays": age, "observation": room.State.Observation, "dormant": dormant, "allowance": allowance, "offerId": offerID, "choices": choices, "recent": care, "serverTime": s.Now()})
+        return nil</span>
+}
+func (s *Server) care(w http.ResponseWriter, r *http.Request, id identity, rid string) error <span class="cov8" title="1">{
+        var input struct {
+                OfferID  string `json:"offerId"`
+                ActionID string `json:"actionId"`
+        }
+        if e := decode(w, r, &amp;input); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if len(input.OfferID) != 32 || len(input.ActionID) &gt; 64 </span><span class="cov0" title="0">{
+                return fail(400, "選択肢を確認してください。")
+        }</span>
+        <span class="cov8" title="1">tx, e := s.Store.DB.BeginTx(r.Context(), nil)
+        if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">defer tx.Rollback()
+        room, p, e := s.lockRoom(r.Context(), tx, id, rid)
+        if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">allowance := s.allowance(p)
+        if !allowance.Ready </span><span class="cov8" title="1">{
+                return fail(409, "今は休憩中です。次のお世話までお待ちください。")
+        }</span>
+        <span class="cov8" title="1">if p.Consumed || !p.OfferID.Valid || p.OfferID.String != input.OfferID </span><span class="cov0" title="0">{
+                return fail(409, "この選択肢は使用済み、または更新されています。")
+        }</span>
+        <span class="cov8" title="1">var action *game.Action
+        for i := range p.Offer </span><span class="cov8" title="1">{
+                if p.Offer[i].ID == input.ActionID </span><span class="cov8" title="1">{
+                        action = &amp;p.Offer[i]
+                        break</span>
+                }
+        }
+        <span class="cov8" title="1">if action == nil </span><span class="cov8" title="1">{
+                return fail(400, "提示された選択肢から選んでください。")
+        }</span>
+        <span class="cov8" title="1">before := room.State.Gene
+        now := s.Now()
+        result := game.Apply(&amp;room.State, *action, now, game.RNG())
+        raw, e := json.Marshal(room.State)
+        if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if _, e = tx.ExecContext(r.Context(), "UPDATE rooms SET state=? WHERE id=?", raw, rid); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if _, e = tx.ExecContext(r.Context(), "UPDATE participation SET care_day=?,used_count=?,last_care=?,consumed=TRUE WHERE user_id=? AND room_id=?", game.Day(now), allowance.Used+1, now, id.User, rid); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if _, e = tx.ExecContext(r.Context(), "INSERT INTO care_history(room_id,action_id,action_name,reaction,animation,created_at) VALUES(?,?,?,?,?,?)", rid, action.ID, action.Name, result.Reaction, result.Animation, now); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if result.Mutation != "" </span><span class="cov8" title="1">{
+                b, _ := json.Marshal(before)
+                a, _ := json.Marshal(room.State.Gene)
+                if _, e = tx.ExecContext(r.Context(), "INSERT INTO evolution_history(room_id,before_gene,after_gene,description,observation,total,age_days,asset_version,renderer_version,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)", rid, b, a, result.Mutation, result.Reaction, room.State.Total, max(0, int(now.Sub(room.State.Born).Hours()/24)), room.State.Gene.AssetVersion, room.State.Gene.RendererVersion, now); e != nil </span><span class="cov0" title="0">{
+                        return e
+                }</span>
+        }
+        <span class="cov8" title="1">if e = tx.Commit(); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">respond(w, 200, result)
+        return nil</span>
+}
+
+type CareRecord struct {
+        ID        uint64    `json:"id"`
+        Name      string    `json:"name"`
+        Reaction  string    `json:"reaction"`
+        Animation string    `json:"animation"`
+        At        time.Time `json:"at"`
+}
+type EvolutionRecord struct {
+        ID          uint64    `json:"id"`
+        Before      game.Gene `json:"before"`
+        After       game.Gene `json:"after"`
+        Description string    `json:"description"`
+        Observation string    `json:"observation"`
+        Total       uint64    `json:"total"`
+        Age         int       `json:"ageDays"`
+        At          time.Time `json:"at"`
+}
+
+func (s *Server) careRecords(ctx context.Context, rid string, before uint64, limit int) ([]CareRecord, error) <span class="cov8" title="1">{
+        rows, e := s.Store.DB.QueryContext(ctx, "SELECT id,action_name,reaction,animation,created_at FROM care_history WHERE room_id=? AND (?=0 OR id&lt;?) ORDER BY id DESC LIMIT ?", rid, before, before, limit)
+        if e != nil </span><span class="cov0" title="0">{
+                return nil, e
+        }</span>
+        <span class="cov8" title="1">defer rows.Close()
+        items := []CareRecord{}
+        for rows.Next() </span><span class="cov8" title="1">{
+                var c CareRecord
+                if e = rows.Scan(&amp;c.ID, &amp;c.Name, &amp;c.Reaction, &amp;c.Animation, &amp;c.At); e != nil </span><span class="cov0" title="0">{
+                        return nil, e
+                }</span>
+                <span class="cov8" title="1">items = append(items, c)</span>
+        }
+        <span class="cov8" title="1">return items, rows.Err()</span>
+}
+func (s *Server) history(w http.ResponseWriter, r *http.Request, rid string) error <span class="cov8" title="1">{
+        var exists int
+        if e := s.Store.DB.QueryRowContext(r.Context(), "SELECT COUNT(*) FROM rooms WHERE id=?", rid).Scan(&amp;exists); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if exists == 0 </span><span class="cov0" title="0">{
+                return fail(404, "研究室が見つかりません。")
+        }</span>
+        <span class="cov8" title="1">before, _ := strconv.ParseUint(r.URL.Query().Get("before"), 10, 64)
+        if r.URL.Query().Get("kind") == "care" </span><span class="cov8" title="1">{
+                items, e := s.careRecords(r.Context(), rid, before, 21)
+                if e != nil </span><span class="cov0" title="0">{
+                        return e
+                }</span>
+                <span class="cov8" title="1">var next uint64
+                if len(items) &gt; 20 </span><span class="cov8" title="1">{
+                        items = items[:20]
+                        next = items[19].ID
+                }</span>
+                <span class="cov8" title="1">respond(w, 200, map[string]any{"items": items, "next": next})
+                return nil</span>
+        }
+        <span class="cov8" title="1">rows, e := s.Store.DB.QueryContext(r.Context(), "SELECT id,before_gene,after_gene,description,observation,total,age_days,created_at FROM evolution_history WHERE room_id=? AND (?=0 OR id&lt;?) ORDER BY id DESC LIMIT 21", rid, before, before)
+        if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">defer rows.Close()
+        items := []EvolutionRecord{}
+        for rows.Next() </span><span class="cov8" title="1">{
+                var c EvolutionRecord
+                var b, a []byte
+                if e = rows.Scan(&amp;c.ID, &amp;b, &amp;a, &amp;c.Description, &amp;c.Observation, &amp;c.Total, &amp;c.Age, &amp;c.At); e != nil </span><span class="cov0" title="0">{
+                        return e
+                }</span>
+                <span class="cov8" title="1">if e = json.Unmarshal(b, &amp;c.Before); e != nil </span><span class="cov0" title="0">{
+                        return e
+                }</span>
+                <span class="cov8" title="1">if e = json.Unmarshal(a, &amp;c.After); e != nil </span><span class="cov0" title="0">{
+                        return e
+                }</span>
+                <span class="cov8" title="1">items = append(items, c)</span>
+        }
+        <span class="cov8" title="1">if e = rows.Err(); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">var next uint64
+        if len(items) &gt; 20 </span><span class="cov0" title="0">{
+                items = items[:20]
+                next = items[19].ID
+        }</span>
+        <span class="cov8" title="1">respond(w, 200, map[string]any{"items": items, "next": next})
+        return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package api
+
+import (
+        "context"
+        "crypto/rand"
+        "crypto/sha256"
+        "crypto/subtle"
+        "database/sql"
+        "encoding/hex"
+        "encoding/json"
+        "errors"
+        "golang.org/x/crypto/bcrypt"
+        "io"
+        "log"
+        "michica/internal/game"
+        "michica/internal/store"
+        "net"
+        "net/http"
+        "net/mail"
+        "sort"
+        "strings"
+        "time"
+        "unicode/utf8"
+)
+
+type Server struct {
+        Store      *store.Store
+        PublicURL  string
+        AppName    string
+        Secure     bool
+        TrustProxy bool
+        Rate       int
+        RateSecret string
+        Now        func() time.Time
+        Assets     string
+        Frontend   string
+}
+type identity struct {
+        User  string
+        Token string
+        CSRF  string
+        Auth  bool
+        Name  string
+        Email string
+}
+type errHTTP struct {
+        code    int
+        message string
+}
+
+func (e errHTTP) Error() string     <span class="cov0" title="0">{ return e.message }</span>
+func fail(code int, s string) error <span class="cov8" title="1">{ return errHTTP{code, s} }</span>
+func random(n int) string <span class="cov8" title="1">{
+        b := make([]byte, n)
+        if _, e := rand.Read(b); e != nil </span><span class="cov0" title="0">{
+                panic(e)</span>
+        }
+        <span class="cov8" title="1">return hex.EncodeToString(b)</span>
+}
+func hash(s string) string <span class="cov8" title="1">{ b := sha256.Sum256([]byte(s)); return hex.EncodeToString(b[:]) }</span>
+func respond(w http.ResponseWriter, status int, v any) <span class="cov8" title="1">{
+        w.Header().Set("Content-Type", "application/json; charset=utf-8")
+        w.WriteHeader(status)
+        _ = json.NewEncoder(w).Encode(v)
+}</span>
+func decode(w http.ResponseWriter, r *http.Request, v any) error <span class="cov8" title="1">{
+        if !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") </span><span class="cov8" title="1">{
+                return fail(415, "JSON形式で送信してください。")
+        }</span>
+        <span class="cov8" title="1">r.Body = http.MaxBytesReader(w, r.Body, 8192)
+        d := json.NewDecoder(r.Body)
+        d.DisallowUnknownFields()
+        if e := d.Decode(v); e != nil </span><span class="cov8" title="1">{
+                return fail(400, "入力内容を確認してください。")
+        }</span>
+        <span class="cov8" title="1">if e := d.Decode(&amp;struct{}{}); e != io.EOF </span><span class="cov8" title="1">{
+                return fail(400, "入力内容を確認してください。")
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+func validText(s string, min, max int) bool <span class="cov8" title="1">{
+        n := utf8.RuneCountInString(strings.TrimSpace(s))
+        return n &gt;= min &amp;&amp; n &lt;= max &amp;&amp; !strings.ContainsRune(s, 0)
+}</span>
+func (s *Server) Handler() http.Handler <span class="cov8" title="1">{
+        mux := http.NewServeMux()
+        mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{
+                ctx, c := context.WithTimeout(r.Context(), 2*time.Second)
+                defer c()
+                if s.Store.DB.PingContext(ctx) != nil </span><span class="cov0" title="0">{
+                        respond(w, 503, map[string]string{"status": "unavailable"})
+                        return
+                }</span>
+                <span class="cov0" title="0">respond(w, 200, map[string]string{"status": "ok"})</span>
+        })
+        <span class="cov8" title="1">mux.HandleFunc("/api/", s.dispatch)
+        mux.HandleFunc("GET /og/{id}", s.ogImage)
+        mux.HandleFunc("GET /rooms/{id}", s.roomHTML)
+        if s.Frontend != "" </span><span class="cov8" title="1">{
+                mux.Handle("/", http.FileServer(http.Dir(s.Frontend)))
+        }</span>
+        <span class="cov8" title="1">return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="1">{
+                w.Header().Set("X-Content-Type-Options", "nosniff")
+                w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+                w.Header().Set("X-Frame-Options", "DENY")
+                defer func() </span><span class="cov8" title="1">{
+                        if recover() != nil </span><span class="cov0" title="0">{
+                                log.Print("request panic")
+                                respond(w, 500, map[string]string{"error": "研究室との通信に失敗しました。もう一度お試しください。"})
+                        }</span>
+                }()
+                <span class="cov8" title="1">mux.ServeHTTP(w, r)</span>
+        })
+}
+func (s *Server) limited(r *http.Request, key string, limit int) (bool, error) <span class="cov8" title="1">{
+        ip, _, e := net.SplitHostPort(r.RemoteAddr)
+        if e != nil </span><span class="cov0" title="0">{
+                ip = r.RemoteAddr
+        }</span>
+        <span class="cov8" title="1">if s.TrustProxy </span><span class="cov0" title="0">{
+                if parsed := net.ParseIP(r.Header.Get("X-Real-IP")); parsed != nil </span><span class="cov0" title="0">{
+                        ip = parsed.String()
+                }</span>
+        }
+        <span class="cov8" title="1">bucket := hash(s.RateSecret + "|" + ip + "|" + key)
+        minute := s.Now().Unix() / 60
+        _, e = s.Store.DB.ExecContext(r.Context(), "INSERT INTO rate_limits(bucket,window_start,hits) VALUES(?,?,1) ON DUPLICATE KEY UPDATE hits=IF(window_start=VALUES(window_start),hits+1,1),window_start=VALUES(window_start)", bucket, minute)
+        if e != nil </span><span class="cov0" title="0">{
+                return false, e
+        }</span>
+        <span class="cov8" title="1">var hits int
+        e = s.Store.DB.QueryRowContext(r.Context(), "SELECT hits FROM rate_limits WHERE bucket=?", bucket).Scan(&amp;hits)
+        return hits &gt; limit, e</span>
+}
+func (s *Server) session(w http.ResponseWriter, r *http.Request) (identity, error) <span class="cov8" title="1">{
+        var id identity
+        cookie, e := r.Cookie("michica_session")
+        if e == nil &amp;&amp; len(cookie.Value) == 64 </span><span class="cov8" title="1">{
+                id.Token = hash(cookie.Value)
+                e = s.Store.DB.QueryRowContext(r.Context(), "SELECT s.user_id,s.csrf,s.authenticated,u.display_name,COALESCE(u.email,'') FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at&gt;?", id.Token, s.Now()).Scan(&amp;id.User, &amp;id.CSRF, &amp;id.Auth, &amp;id.Name, &amp;id.Email)
+                if e == nil </span><span class="cov8" title="1">{
+                        return id, nil
+                }</span>
+                <span class="cov0" title="0">if !errors.Is(e, sql.ErrNoRows) </span><span class="cov0" title="0">{
+                        return id, e
+                }</span>
+        }
+        <span class="cov8" title="1">token := random(32)
+        id = identity{User: random(16), Token: hash(token), CSRF: random(32), Name: "名もなき研究員"}
+        tx, e := s.Store.DB.BeginTx(r.Context(), nil)
+        if e != nil </span><span class="cov0" title="0">{
+                return id, e
+        }</span>
+        <span class="cov8" title="1">defer tx.Rollback()
+        if _, e = tx.ExecContext(r.Context(), "INSERT INTO users(id,created_at) VALUES(?,?)", id.User, s.Now()); e != nil </span><span class="cov0" title="0">{
+                return id, e
+        }</span>
+        <span class="cov8" title="1">if _, e = tx.ExecContext(r.Context(), "INSERT INTO sessions(token_hash,user_id,csrf,expires_at) VALUES(?,?,?,?)", id.Token, id.User, id.CSRF, s.Now().Add(180*24*time.Hour)); e != nil </span><span class="cov0" title="0">{
+                return id, e
+        }</span>
+        <span class="cov8" title="1">if e = tx.Commit(); e != nil </span><span class="cov0" title="0">{
+                return id, e
+        }</span>
+        <span class="cov8" title="1">s.cookie(w, token)
+        return id, nil</span>
+}
+func (s *Server) cookie(w http.ResponseWriter, token string) <span class="cov8" title="1">{
+        http.SetCookie(w, &amp;http.Cookie{Name: "michica_session", Value: token, Path: "/", MaxAge: 180 * 86400, HttpOnly: true, Secure: s.Secure, SameSite: http.SameSiteLaxMode})
+}</span>
+func (s *Server) rotate(ctx context.Context, tx *sql.Tx, w http.ResponseWriter, id identity, user string, authed bool) (string, error) <span class="cov8" title="1">{
+        token, csrf := random(32), random(32)
+        if _, e := tx.ExecContext(ctx, "DELETE FROM sessions WHERE token_hash=?", id.Token); e != nil </span><span class="cov0" title="0">{
+                return "", e
+        }</span>
+        <span class="cov8" title="1">if _, e := tx.ExecContext(ctx, "INSERT INTO sessions(token_hash,user_id,csrf,authenticated,expires_at) VALUES(?,?,?,?,?)", hash(token), user, csrf, authed, s.Now().Add(180*24*time.Hour)); e != nil </span><span class="cov0" title="0">{
+                return "", e
+        }</span>
+        <span class="cov8" title="1">return token, nil</span>
+}
+func lockIdentity(ctx context.Context, tx *sql.Tx, id identity) error <span class="cov8" title="1">{
+        var user string
+        if e := tx.QueryRowContext(ctx, "SELECT id FROM users WHERE id=? FOR UPDATE", id.User).Scan(&amp;user); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if e := tx.QueryRowContext(ctx, "SELECT user_id FROM sessions WHERE token_hash=? AND expires_at&gt;UTC_TIMESTAMP(6) FOR UPDATE", id.Token).Scan(&amp;user); e != nil </span><span class="cov0" title="0">{
+                return fail(401, "セッションが更新されました。ページを再読み込みしてください。")
+        }</span>
+        <span class="cov8" title="1">if user != id.User </span><span class="cov0" title="0">{
+                return fail(409, "セッションが更新されました。ページを再読み込みしてください。")
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+func (s *Server) dispatch(w http.ResponseWriter, r *http.Request) <span class="cov8" title="1">{
+        w.Header().Set("Cache-Control", "no-store")
+        run := func() error </span><span class="cov8" title="1">{
+                limited, e := s.limited(r, "api", s.Rate)
+                if e != nil </span><span class="cov0" title="0">{
+                        return e
+                }</span>
+                <span class="cov8" title="1">if limited </span><span class="cov8" title="1">{
+                        w.Header().Set("Retry-After", "60")
+                        return fail(429, "少し時間をおいて、もう一度お試しください。")
+                }</span>
+                <span class="cov8" title="1">id, e := s.session(w, r)
+                if e != nil </span><span class="cov0" title="0">{
+                        return e
+                }</span>
+                <span class="cov8" title="1">if r.Method != "GET" </span><span class="cov8" title="1">{
+                        if r.Header.Get("Origin") != s.PublicURL || subtle.ConstantTimeCompare([]byte(r.Header.Get("X-CSRF-Token")), []byte(id.CSRF)) != 1 </span><span class="cov8" title="1">{
+                                return fail(403, "安全のため、ページを再読み込みしてください。")
+                        }</span>
+                }
+                <span class="cov8" title="1">path := strings.TrimPrefix(r.URL.Path, "/api/")
+                switch </span>{
+                case path == "session" &amp;&amp; r.Method == "GET":<span class="cov8" title="1">
+                        var account any
+                        if id.Auth </span><span class="cov8" title="1">{
+                                account = map[string]string{"name": id.Name, "email": id.Email}
+                        }</span>
+                        <span class="cov8" title="1">respond(w, 200, map[string]any{"account": account, "csrf": id.CSRF, "appName": s.AppName, "serverTime": s.Now(), "dailyLimit": s.Store.Limits.Daily, "cooldownHours": s.Store.Limits.Cooldown.Hours()})
+                        return nil</span>
+                case path == "register" &amp;&amp; r.Method == "POST":<span class="cov8" title="1">
+                        return s.register(w, r, id)</span>
+                case path == "login" &amp;&amp; r.Method == "POST":<span class="cov8" title="1">
+                        return s.login(w, r, id)</span>
+                case path == "logout" &amp;&amp; r.Method == "POST":<span class="cov8" title="1">
+                        _, e = s.Store.DB.ExecContext(r.Context(), "UPDATE sessions SET authenticated=FALSE WHERE token_hash=?", id.Token)
+                        if e == nil </span><span class="cov8" title="1">{
+                                respond(w, 200, map[string]bool{"ok": true})
+                        }</span>
+                        <span class="cov8" title="1">return e</span>
+                case path == "me" &amp;&amp; r.Method == "GET":<span class="cov8" title="1">
+                        return s.myRooms(w, r, id)</span>
+                case path == "rooms" &amp;&amp; r.Method == "POST":<span class="cov8" title="1">
+                        return s.createRoom(w, r, id)</span>
+                case strings.HasPrefix(path, "rooms/"):<span class="cov8" title="1">
+                        parts := strings.Split(strings.TrimPrefix(path, "rooms/"), "/")
+                        room := parts[0]
+                        if room == "official" </span><span class="cov0" title="0">{
+                                room = "observatory"
+                        }</span>
+                        <span class="cov8" title="1">if len(room) &gt; 32 </span><span class="cov0" title="0">{
+                                return fail(404, "研究室が見つかりません。")
+                        }</span>
+                        <span class="cov8" title="1">suffix := ""
+                        if len(parts) == 2 </span><span class="cov8" title="1">{
+                                suffix = parts[1]
+                        }</span>
+                        <span class="cov8" title="1">if len(parts) &gt; 2 </span><span class="cov0" title="0">{
+                                return fail(404, "見つかりません。")
+                        }</span>
+                        <span class="cov8" title="1">switch </span>{
+                        case suffix == "" &amp;&amp; r.Method == "GET":<span class="cov8" title="1">
+                                return s.room(w, r, id, room)</span>
+                        case suffix == "care" &amp;&amp; r.Method == "POST":<span class="cov8" title="1">
+                                return s.care(w, r, id, room)</span>
+                        case suffix == "history" &amp;&amp; r.Method == "GET":<span class="cov8" title="1">
+                                return s.history(w, r, room)</span>
+                        case suffix == "" &amp;&amp; r.Method == "PATCH":<span class="cov8" title="1">
+                                return s.manageRoom(w, r, id, room)</span>
+                        case suffix == "favorite" &amp;&amp; (r.Method == "POST" || r.Method == "DELETE"):<span class="cov8" title="1">
+                                return s.favorite(w, r, id, room)</span>
+                        }
+                }
+                <span class="cov0" title="0">return fail(404, "見つかりません。")</span>
+        }
+        <span class="cov8" title="1">if e := run(); e != nil </span><span class="cov8" title="1">{
+                var he errHTTP
+                if errors.As(e, &amp;he) </span><span class="cov8" title="1">{
+                        respond(w, he.code, map[string]string{"error": he.message})
+                }</span> else<span class="cov0" title="0"> {
+                        log.Printf("API failure: %T", e)
+                        respond(w, 500, map[string]string{"error": "研究室との通信に失敗しました。もう一度お試しください。"})
+                }</span>
+        }
+}
+
+type credentials struct {
+        Email    string `json:"email"`
+        Password string `json:"password"`
+        Name     string `json:"name"`
+}
+
+func (s *Server) register(w http.ResponseWriter, r *http.Request, id identity) error <span class="cov8" title="1">{
+        var input credentials
+        if e := decode(w, r, &amp;input); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">input.Email = strings.ToLower(strings.TrimSpace(input.Email))
+        email, e := mail.ParseAddress(input.Email)
+        if e != nil || email.Address != input.Email || len(input.Email) &gt; 254 || len(input.Password) &lt; 10 || len(input.Password) &gt; 72 || !validText(input.Name, 1, 40) </span><span class="cov0" title="0">{
+                return fail(400, "名前は40文字以内、メールアドレスと10〜72バイトのパスワードを入力してください。")
+        }</span>
+        <span class="cov8" title="1">limited, e := s.limited(r, "auth", 10)
+        if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if limited </span><span class="cov0" title="0">{
+                return fail(429, "しばらくしてからお試しください。")
+        }</span>
+        <span class="cov8" title="1">password, e := bcrypt.GenerateFromPassword([]byte(input.Password), 12)
+        if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">tx, e := s.Store.DB.BeginTx(r.Context(), nil)
+        if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">defer tx.Rollback()
+        if e = lockIdentity(r.Context(), tx, id); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">var existing sql.NullString
+        if e = tx.QueryRowContext(r.Context(), "SELECT email FROM users WHERE id=?", id.User).Scan(&amp;existing); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if existing.Valid </span><span class="cov0" title="0">{
+                return fail(409, "この参加情報にはアカウントがあります。ログインしてください。")
+        }</span>
+        <span class="cov8" title="1">if _, e = tx.ExecContext(r.Context(), "UPDATE users SET email=?,password_hash=?,display_name=? WHERE id=?", input.Email, password, strings.TrimSpace(input.Name), id.User); e != nil </span><span class="cov0" title="0">{
+                return fail(409, "このメールアドレスは利用できません。")
+        }</span>
+        <span class="cov8" title="1">token, e := s.rotate(r.Context(), tx, w, id, id.User, true)
+        if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if e = tx.Commit(); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">s.cookie(w, token)
+        respond(w, 201, map[string]bool{"ok": true})
+        return nil</span>
+}
+func (s *Server) login(w http.ResponseWriter, r *http.Request, id identity) error <span class="cov8" title="1">{
+        var input credentials
+        if e := decode(w, r, &amp;input); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if len(input.Email) &gt; 254 || len(input.Password) &gt; 72 </span><span class="cov0" title="0">{
+                return fail(400, "入力内容を確認してください。")
+        }</span>
+        <span class="cov8" title="1">limited, e := s.limited(r, "auth", 10)
+        if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if limited </span><span class="cov0" title="0">{
+                return fail(429, "しばらくしてからお試しください。")
+        }</span>
+        <span class="cov8" title="1">var target string
+        var password []byte
+        e = s.Store.DB.QueryRowContext(r.Context(), "SELECT id,password_hash FROM users WHERE email=?", strings.ToLower(strings.TrimSpace(input.Email))).Scan(&amp;target, &amp;password)
+        if e != nil </span><span class="cov8" title="1">{
+                password = []byte("$2a$12$HhjuSfbKbzJQGvFAwDJ00uG90pqWfnjUtSM18HfYKFcKY4kW4S.iC")
+        }</span>
+        <span class="cov8" title="1">passErr := bcrypt.CompareHashAndPassword(password, []byte(input.Password))
+        if e != nil || passErr != nil </span><span class="cov8" title="1">{
+                return fail(401, "メールアドレスまたはパスワードを確認してください。")
+        }</span>
+        <span class="cov8" title="1">tx, e := s.Store.DB.BeginTx(r.Context(), nil)
+        if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">defer tx.Rollback()
+        ids := []string{id.User, target}
+        sort.Strings(ids)
+        for _, uid := range ids </span><span class="cov8" title="1">{
+                var v string
+                if e = tx.QueryRowContext(r.Context(), "SELECT id FROM users WHERE id=? FOR UPDATE", uid).Scan(&amp;v); e != nil </span><span class="cov0" title="0">{
+                        return e
+                }</span>
+        }
+        <span class="cov8" title="1">if e = lockIdentity(r.Context(), tx, id); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if target != id.User </span><span class="cov8" title="1">{
+                // Preserve usage across devices: merge under both identity locks. Offers stay stable where possible.
+                rows, e := tx.QueryContext(r.Context(), "SELECT room_id FROM participation WHERE user_id=? ORDER BY room_id", id.User)
+                if e != nil </span><span class="cov0" title="0">{
+                        return e
+                }</span>
+                <span class="cov8" title="1">rooms := []string{}
+                for rows.Next() </span><span class="cov8" title="1">{
+                        var v string
+                        if e = rows.Scan(&amp;v); e != nil </span><span class="cov0" title="0">{
+                                rows.Close()
+                                return e
+                        }</span>
+                        <span class="cov8" title="1">rooms = append(rooms, v)</span>
+                }
+                <span class="cov8" title="1">e = rows.Err()
+                rows.Close()
+                if e != nil </span><span class="cov0" title="0">{
+                        return e
+                }</span>
+                <span class="cov8" title="1">for _, room := range rooms </span><span class="cov8" title="1">{
+                        var v string
+                        if e = tx.QueryRowContext(r.Context(), "SELECT id FROM rooms WHERE id=? FOR UPDATE", room).Scan(&amp;v); e != nil </span><span class="cov0" title="0">{
+                                return e
+                        }</span>
+                        <span class="cov8" title="1">if e = s.mergeUsage(r.Context(), tx, id.User, target, room); e != nil </span><span class="cov0" title="0">{
+                                return e
+                        }</span>
+                }
+                <span class="cov8" title="1">if id.Email == "" </span><span class="cov8" title="1">{
+                        if _, e = tx.ExecContext(r.Context(), "DELETE FROM participation WHERE user_id=?", id.User); e != nil </span><span class="cov0" title="0">{
+                                return e
+                        }</span>
+                        // Rebind anonymous sessions. Registered accounts keep their own identity.
+                        <span class="cov8" title="1">if _, e = tx.ExecContext(r.Context(), "UPDATE sessions SET user_id=?,authenticated=FALSE WHERE user_id=?", target, id.User); e != nil </span><span class="cov0" title="0">{
+                                return e
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">token, e := s.rotate(r.Context(), tx, w, id, target, true)
+        if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if e = tx.Commit(); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">s.cookie(w, token)
+        respond(w, 200, map[string]bool{"ok": true})
+        return nil</span>
+}
+
+func (s *Server) mergeUsage(ctx context.Context, tx *sql.Tx, source, target, room string) error <span class="cov8" title="1">{
+        var sourceDay, targetDay string
+        var sourceUsed, targetUsed int
+        var sourceLast, targetLast sql.NullTime
+        if e := tx.QueryRowContext(ctx, "SELECT care_day,used_count,last_care FROM participation WHERE user_id=? AND room_id=?", source, room).Scan(&amp;sourceDay, &amp;sourceUsed, &amp;sourceLast); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">e := tx.QueryRowContext(ctx, "SELECT care_day,used_count,last_care FROM participation WHERE user_id=? AND room_id=?", target, room).Scan(&amp;targetDay, &amp;targetUsed, &amp;targetLast)
+        if errors.Is(e, sql.ErrNoRows) </span><span class="cov0" title="0">{
+                _, e = tx.ExecContext(ctx, "INSERT INTO participation(user_id,room_id,care_day,used_count,last_care,offer_id,offer,consumed) SELECT ?,room_id,care_day,used_count,last_care,offer_id,offer,consumed FROM participation WHERE user_id=? AND room_id=?", target, source, room)
+                return e
+        }</span>
+        <span class="cov8" title="1">if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">day := game.Day(s.Now())
+        if sourceDay != day </span><span class="cov0" title="0">{
+                sourceUsed = 0
+        }</span>
+        <span class="cov8" title="1">if targetDay != day </span><span class="cov0" title="0">{
+                targetUsed = 0
+        }</span>
+        <span class="cov8" title="1">if sourceLast.Valid &amp;&amp; (!targetLast.Valid || sourceLast.Time.After(targetLast.Time)) </span><span class="cov8" title="1">{
+                targetLast = sourceLast
+        }</span>
+        <span class="cov8" title="1">_, e = tx.ExecContext(ctx, "UPDATE participation SET care_day=?,used_count=?,last_care=? WHERE user_id=? AND room_id=?", day, min(s.Store.Limits.Daily, sourceUsed+targetUsed), targetLast, target, room)
+        return e</span>
+}
+
+type roomInput struct {
+        Name         string `json:"name"`
+        CreatureName string `json:"creatureName"`
+        Description  string `json:"description"`
+}
+
+func (in *roomInput) valid() bool <span class="cov8" title="1">{
+        in.Name = strings.TrimSpace(in.Name)
+        in.CreatureName = strings.TrimSpace(in.CreatureName)
+        in.Description = strings.TrimSpace(in.Description)
+        return validText(in.Name, 1, 60) &amp;&amp; validText(in.CreatureName, 1, 40) &amp;&amp; validText(in.Description, 0, 600)
+}</span>
+func (s *Server) createRoom(w http.ResponseWriter, r *http.Request, id identity) error <span class="cov8" title="1">{
+        if !id.Auth </span><span class="cov8" title="1">{
+                return fail(401, "研究室の作成にはログインが必要です。")
+        }</span>
+        <span class="cov8" title="1">var input roomInput
+        if e := decode(w, r, &amp;input); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if !input.valid() </span><span class="cov0" title="0">{
+                return fail(400, "研究室名60文字、名前40文字、説明600文字以内で入力してください。")
+        }</span>
+        <span class="cov8" title="1">tx, e := s.Store.DB.BeginTx(r.Context(), nil)
+        if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">defer tx.Rollback()
+        if e = lockIdentity(r.Context(), tx, id); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">var count int
+        if e = tx.QueryRowContext(r.Context(), "SELECT COUNT(*) FROM rooms WHERE owner_id=?", id.User).Scan(&amp;count); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if count &gt;= 20 </span><span class="cov0" title="0">{
+                return fail(409, "作成できる研究室は20室までです。")
+        }</span>
+        <span class="cov8" title="1">rid := random(16)
+        state, _ := json.Marshal(game.New(s.Now()))
+        _, e = tx.ExecContext(r.Context(), "INSERT INTO rooms(id,owner_id,name,creature_name,description,state,created_at) VALUES(?,?,?,?,?,?,?)", rid, id.User, input.Name, input.CreatureName, input.Description, state, s.Now())
+        if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if e = tx.Commit(); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">respond(w, 201, map[string]string{"id": rid})
+        return nil</span>
+}
+func (s *Server) manageRoom(w http.ResponseWriter, r *http.Request, id identity, room string) error <span class="cov8" title="1">{
+        if !id.Auth </span><span class="cov8" title="1">{
+                return fail(401, "ログインしてください。")
+        }</span>
+        <span class="cov8" title="1">var input roomInput
+        if e := decode(w, r, &amp;input); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if !input.valid() </span><span class="cov0" title="0">{
+                return fail(400, "入力文字数を確認してください。")
+        }</span>
+        <span class="cov8" title="1">result, e := s.Store.DB.ExecContext(r.Context(), "UPDATE rooms SET name=?,creature_name=?,description=? WHERE id=? AND owner_id=?", input.Name, input.CreatureName, input.Description, room, id.User)
+        if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">n, _ := result.RowsAffected()
+        if n == 0 </span><span class="cov8" title="1">{
+                var count int
+                _ = s.Store.DB.QueryRowContext(r.Context(), "SELECT COUNT(*) FROM rooms WHERE id=? AND owner_id=?", room, id.User).Scan(&amp;count)
+                if count == 0 </span><span class="cov8" title="1">{
+                        return fail(403, "この研究室を管理する権限がありません。")
+                }</span>
+        }
+        <span class="cov8" title="1">respond(w, 200, map[string]bool{"ok": true})
+        return nil</span>
+}
+func (s *Server) favorite(w http.ResponseWriter, r *http.Request, id identity, room string) error <span class="cov8" title="1">{
+        if !id.Auth </span><span class="cov8" title="1">{
+                return fail(401, "お気に入りの保存にはログインが必要です。")
+        }</span>
+        <span class="cov8" title="1">var exists int
+        if e := s.Store.DB.QueryRowContext(r.Context(), "SELECT COUNT(*) FROM rooms WHERE id=?", room).Scan(&amp;exists); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">if exists == 0 </span><span class="cov0" title="0">{
+                return fail(404, "研究室が見つかりません。")
+        }</span>
+        <span class="cov8" title="1">query := "INSERT IGNORE INTO favorites(user_id,room_id) VALUES(?,?)"
+        if r.Method == "DELETE" </span><span class="cov8" title="1">{
+                query = "DELETE FROM favorites WHERE user_id=? AND room_id=?"
+        }</span>
+        <span class="cov8" title="1">_, e := s.Store.DB.ExecContext(r.Context(), query, id.User, room)
+        if e == nil </span><span class="cov8" title="1">{
+                respond(w, 200, map[string]bool{"ok": true})
+        }</span>
+        <span class="cov8" title="1">return e</span>
+}
+func (s *Server) myRooms(w http.ResponseWriter, r *http.Request, id identity) error <span class="cov8" title="1">{
+        if !id.Auth </span><span class="cov8" title="1">{
+                return fail(401, "ログインしてください。")
+        }</span>
+        <span class="cov8" title="1">rows, e := s.Store.DB.QueryContext(r.Context(), "SELECT r.id,r.name,r.creature_name,r.state,r.owner_id=? FROM rooms r WHERE r.owner_id=? OR EXISTS(SELECT 1 FROM favorites f WHERE f.room_id=r.id AND f.user_id=?) ORDER BY r.created_at DESC", id.User, id.User, id.User)
+        if e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">defer rows.Close()
+        items := []any{}
+        for rows.Next() </span><span class="cov8" title="1">{
+                var rid, name, cn string
+                var raw []byte
+                var owner bool
+                if e = rows.Scan(&amp;rid, &amp;name, &amp;cn, &amp;raw, &amp;owner); e != nil </span><span class="cov0" title="0">{
+                        return e
+                }</span>
+                <span class="cov8" title="1">var state game.State
+                if e = json.Unmarshal(raw, &amp;state); e != nil </span><span class="cov0" title="0">{
+                        return e
+                }</span>
+                <span class="cov8" title="1">items = append(items, map[string]any{"id": rid, "name": name, "creatureName": cn, "gene": state.Gene, "owner": owner, "total": state.Total})</span>
+        }
+        <span class="cov8" title="1">if e = rows.Err(); e != nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+        <span class="cov8" title="1">respond(w, 200, items)
+        return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package game
+
+import (
+        "crypto/rand"
+        "encoding/binary"
+        "encoding/json"
+        "fmt"
+        "math"
+        mathrand "math/rand/v2"
+        "time"
+)
+
+var JST = time.FixedZone("Asia/Tokyo", 9*3600)
+
+type Limits struct {
+        Daily    int
+        Cooldown time.Duration
+}
+type Allowance struct {
+        Used      int       `json:"used"`
+        Remaining int       `json:"remaining"`
+        Limit     int       `json:"limit"`
+        Ready     bool      `json:"ready"`
+        Finished  bool      `json:"finished"`
+        NextAt    time.Time `json:"nextAt"`
+}
+
+func Day(t time.Time) string <span class="cov8" title="1">{ return t.In(JST).Format("2006-01-02") }</span>
+func Availability(now time.Time, day string, used int, last *time.Time, cfg Limits) Allowance <span class="cov8" title="1">{
+        if day != Day(now) </span><span class="cov8" title="1">{
+                used = 0
+        }</span>
+        <span class="cov8" title="1">next := now
+        if last != nil &amp;&amp; last.Add(cfg.Cooldown).After(next) </span><span class="cov8" title="1">{
+                next = last.Add(cfg.Cooldown)
+        }</span>
+        <span class="cov8" title="1">if used &gt;= cfg.Daily </span><span class="cov8" title="1">{
+                local := now.In(JST)
+                midnight := time.Date(local.Year(), local.Month(), local.Day()+1, 0, 0, 0, 0, JST)
+                if midnight.After(next) </span><span class="cov8" title="1">{
+                        next = midnight
+                }</span>
+        }
+        <span class="cov8" title="1">return Allowance{used, max(0, cfg.Daily-used), cfg.Daily, !next.After(now), used &gt;= cfg.Daily, next.UTC()}</span>
+}
+
+type Gene struct {
+        Schema          int    `json:"schema"`
+        Seed            uint64 `json:"seed"`
+        AssetVersion    int    `json:"assetVersion"`
+        RendererVersion int    `json:"rendererVersion"`
+        Egg             int    `json:"egg"`
+        Hatched         bool   `json:"hatched"`
+        Body            int    `json:"body"`
+        Size            int    `json:"size"`
+        Palette         int    `json:"palette"`
+        Eyes            int    `json:"eyes"`
+        EyeCount        int    `json:"eyeCount"`
+        Mouth           int    `json:"mouth"`
+        Arms            int    `json:"arms"`
+        Legs            int    `json:"legs"`
+        Ears            int    `json:"ears"`
+        Horns           int    `json:"horns"`
+        Wings           int    `json:"wings"`
+        Tail            int    `json:"tail"`
+        Tentacles       int    `json:"tentacles"`
+        Pattern         int    `json:"pattern"`
+        Organ           int    `json:"organ"`
+        Expression      int    `json:"expression"`
+        Mutations       uint64 `json:"mutations"`
+}
+type State struct {
+        Gene              Gene               `json:"gene"`
+        Params            map[string]float64 `json:"params"`
+        Total             uint64             `json:"total"`
+        Born              time.Time          `json:"born"`
+        LastCare          time.Time          `json:"lastCare"`
+        LastMutation      time.Time          `json:"lastMutation"`
+        Observation       string             `json:"observation"`
+        CareDay           string             `json:"careDay"`
+        CareToday         uint64             `json:"careToday"`
+        EvolutionProgress float64            `json:"evolutionProgress"`
+        Mood              string             `json:"mood"`
+        MoodUntil         time.Time          `json:"moodUntil"`
+}
+type Condition struct {
+        Hatched  bool    `json:"hatched,omitempty"`
+        MinDays  int     `json:"minDays,omitempty"`
+        MinTotal uint64  `json:"minTotal,omitempty"`
+        Organ    int     `json:"organ,omitempty"`
+        Month    int     `json:"month,omitempty"`
+        Param    string  `json:"param,omitempty"`
+        MinValue float64 `json:"minValue,omitempty"`
+}
+type Action struct {
+        ID            string             `json:"id"`
+        Name          string             `json:"name"`
+        Description   string             `json:"description"`
+        Category      string             `json:"category"`
+        Weight        float64            `json:"weight"`
+        Condition     Condition          `json:"condition"`
+        Effects       map[string]float64 `json:"effects"`
+        Icon          string             `json:"icon"`
+        Animation     string             `json:"animation"`
+        Reaction      string             `json:"reaction"`
+        Mood          string             `json:"mood"`
+        MutationBoost float64            `json:"mutationBoost"`
+}
+
+// PublicAction deliberately excludes categories, effects, weights and conditions.
+type PublicAction struct {
+        ID          string `json:"id"`
+        Name        string `json:"name"`
+        Description string `json:"description"`
+        Icon        string `json:"icon"`
+        Animation   string `json:"animation"`
+}
+
+func (a Action) Public() PublicAction <span class="cov8" title="1">{
+        return PublicAction{a.ID, a.Name, a.Description, a.Icon, a.Animation}
+}</span>
+func New(now time.Time) State <span class="cov8" title="1">{
+        var b [8]byte
+        if _, err := rand.Read(b[:]); err != nil </span><span class="cov0" title="0">{
+                panic(err)</span>
+        }
+        <span class="cov8" title="1">seed := binary.LittleEndian.Uint64(b[:]) % 9007199254740991
+        return State{Gene: Gene{Schema: 1, Seed: seed, AssetVersion: 1, RendererVersion: 1, Egg: int(seed%3) + 1, Body: 1, Size: 2, Palette: int(seed % 12), Eyes: 1, EyeCount: 2, Mouth: 1, Arms: 1, Legs: 1}, Params: map[string]float64{}, Born: now, LastCare: now, LastMutation: now, Observation: "殻の奥で、小さな鼓動が聞こえる。"}</span>
+}
+func Eligible(a Action, s State, now time.Time) bool <span class="cov8" title="1">{
+        c := a.Condition
+        return (!c.Hatched || s.Gene.Hatched) &amp;&amp; (c.MinDays == 0 || now.Sub(s.Born) &gt;= time.Duration(c.MinDays)*24*time.Hour) &amp;&amp; s.Total &gt;= c.MinTotal &amp;&amp; (c.Organ == 0 || s.Gene.Organ == c.Organ) &amp;&amp; (c.Month == 0 || int(now.In(JST).Month()) == c.Month) &amp;&amp; (c.Param == "" || s.Params[c.Param] &gt;= c.MinValue)
+}</span>
+func Draw(pool []Action, s State, now time.Time, r *mathrand.Rand) ([]Action, error) <span class="cov8" title="1">{
+        eligible := []Action{}
+        risky := []Action{}
+        for _, a := range pool </span><span class="cov8" title="1">{
+                if Eligible(a, s, now) &amp;&amp; a.Weight &gt; 0 </span><span class="cov8" title="1">{
+                        eligible = append(eligible, a)
+                        if a.Category == "negative" || a.Category == "unknown" </span><span class="cov8" title="1">{
+                                risky = append(risky, a)
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">if len(eligible) &lt; 4 || len(risky) == 0 </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("action pool needs four eligible actions and a risky action")
+        }</span>
+        <span class="cov8" title="1">pick := func(as []Action) Action </span><span class="cov8" title="1">{
+                total := 0.0
+                for _, a := range as </span><span class="cov8" title="1">{
+                        total += a.Weight
+                }</span>
+                <span class="cov8" title="1">n := r.Float64() * total
+                for _, a := range as </span><span class="cov8" title="1">{
+                        n -= a.Weight
+                        if n &lt;= 0 </span><span class="cov8" title="1">{
+                                return a
+                        }</span>
+                }
+                <span class="cov0" title="0">return as[len(as)-1]</span>
+        }
+        <span class="cov8" title="1">result := []Action{pick(risky)}
+        for len(result) &lt; 4 </span><span class="cov8" title="1">{
+                a := pick(eligible)
+                duplicate := false
+                for _, b := range result </span><span class="cov8" title="1">{
+                        duplicate = duplicate || a.ID == b.ID
+                }</span>
+                <span class="cov8" title="1">if !duplicate </span><span class="cov8" title="1">{
+                        result = append(result, a)
+                }</span>
+        }
+        <span class="cov8" title="1">r.Shuffle(4, func(i, j int) </span><span class="cov8" title="1">{ result[i], result[j] = result[j], result[i] }</span>)
+        <span class="cov8" title="1">return result, nil</span>
+}
+func RNG() *mathrand.Rand <span class="cov8" title="1">{
+        var b [16]byte
+        if _, err := rand.Read(b[:]); err != nil </span><span class="cov0" title="0">{
+                panic(err)</span>
+        }
+        <span class="cov8" title="1">return mathrand.New(mathrand.NewPCG(binary.LittleEndian.Uint64(b[:8]), binary.LittleEndian.Uint64(b[8:])))</span>
+}
+
+type Result struct {
+        Reaction  string `json:"reaction"`
+        Animation string `json:"animation"`
+        Mutation  string `json:"mutation"`
+        Share     bool   `json:"share"`
+}
+
+func Apply(s *State, a Action, now time.Time, r *mathrand.Rand) Result <span class="cov8" title="1">{
+        // Recent tendencies decay by elapsed time and per interaction; cumulative totals stay separate.
+        hours := math.Max(0, now.Sub(s.LastCare).Hours())
+        decay := math.Pow(.5, hours/(24*30)) * .965
+        for k, v := range s.Params </span><span class="cov8" title="1">{
+                s.Params[k] = v * decay
+        }</span>
+        <span class="cov8" title="1">for k, v := range a.Effects </span><span class="cov8" title="1">{
+                s.Params[k] = math.Max(-100, math.Min(100, s.Params[k]+v))
+        }</span>
+        <span class="cov8" title="1">if a.Category == "negative" </span><span class="cov8" title="1">{
+                s.Params["negative"] = math.Min(100, s.Params["negative"]+8)
+        }</span>
+        <span class="cov8" title="1">if s.CareDay != Day(now) </span><span class="cov8" title="1">{
+                s.CareDay = Day(now)
+                s.CareToday = 0
+        }</span>
+        <span class="cov8" title="1">s.CareToday++
+        s.EvolutionProgress = math.Min(4, s.EvolutionProgress+1/math.Sqrt(1+float64(s.CareToday)/4))
+        s.Total++
+        s.LastCare = now
+        result := Result{Reaction: a.Reaction, Animation: a.Animation}
+        if a.ID == "electric" &amp;&amp; s.Params["electric"] &gt; 30 </span><span class="cov8" title="1">{
+                result.Reaction = "以前よりも刺激に強くなったようだ。電気のリズムに体を合わせている。"
+        }</span>
+        <span class="cov8" title="1">if a.ID == "pet" &amp;&amp; s.Params["fear"] &gt; 30 </span><span class="cov8" title="1">{
+                result.Reaction = "最初は警戒していたけれど、少しだけ手に近づいてきた。"
+        }</span>
+        <span class="cov8" title="1">s.Observation = result.Reaction
+        s.Mood = a.Mood
+        s.MoodUntil = now.Add(30 * time.Second)
+        if !s.Gene.Hatched &amp;&amp; s.Total &gt;= 3 </span><span class="cov8" title="1">{
+                s.Gene.Hatched = true
+                result.Mutation = "はじめまして、未知のきみ。卵が孵化した！"
+                result.Animation = "hatch"
+        }</span> else<span class="cov8" title="1"> if s.Gene.Hatched &amp;&amp; now.Sub(s.LastMutation) &gt;= 6*time.Hour &amp;&amp; (s.EvolutionProgress &gt;= 4 || now.Sub(s.LastMutation) &gt;= 36*time.Hour || (now.Sub(s.LastMutation) &gt;= 12*time.Hour &amp;&amp; r.Float64() &lt; .25+a.MutationBoost)) </span><span class="cov8" title="1">{
+                result.Mutation = mutate(&amp;s.Gene, s.Params, r)
+                result.Animation = "mutate"
+        }</span>
+        <span class="cov8" title="1">if result.Mutation != "" </span><span class="cov8" title="1">{
+                s.EvolutionProgress = 0
+                s.Gene.Mutations++
+                s.LastMutation = now
+                s.Observation = result.Mutation
+                result.Share = true
+        }</span>
+        <span class="cov8" title="1">if now.Sub(s.Born) &gt;= 24*time.Hour &amp;&amp; s.Total%25 == 0 </span><span class="cov8" title="1">{
+                result.Share = true
+        }</span>
+        <span class="cov8" title="1">return result</span>
+}
+func different(old, n int, r *mathrand.Rand) int <span class="cov8" title="1">{
+        if old &lt; 0 || old &gt;= n </span><span class="cov8" title="1">{
+                return r.IntN(n)
+        }</span>
+        <span class="cov8" title="1">v := r.IntN(n - 1)
+        if v &gt;= old </span><span class="cov8" title="1">{
+                v++
+        }</span>
+        <span class="cov8" title="1">return v</span>
+}
+func mutate(g *Gene, p map[string]float64, r *mathrand.Rand) string <span class="cov8" title="1">{
+        type option struct {
+                weight float64
+                change func() string
+        }
+        options := []option{
+                {15, func() string </span><span class="cov8" title="1">{
+                        g.Palette = different(g.Palette, 12, r)
+                        return "体の色が、見たことのない色合いに変わった。"
+                }</span>},
+                {10 + math.Max(0, p["strength"]), func() string <span class="cov8" title="1">{
+                        g.Body = different(g.Body-1, 6, r) + 1
+                        g.Arms = different(g.Arms, 7, r)
+                        return "体の輪郭と腕に、新しい変化が現れた。"
+                }</span>},
+                {8 + math.Max(0, p["fear"]+p["curiosity"]*.4), func() string <span class="cov8" title="1">{
+                        g.EyeCount = different(g.EyeCount-1, 5, r) + 1
+                        g.Eyes = different(g.Eyes-1, 8, r) + 1
+                        return "こちらを見つめる目が、少し変わった。"
+                }</span>},
+                {5 + math.Max(0, p["stress"]), func() string <span class="cov8" title="1">{
+                        g.Horns = different(g.Horns, 5, r)
+                        g.Pattern = different(g.Pattern, 7, r)
+                        return "身を守るような模様と器官が育ちはじめた。"
+                }</span>},
+                {5 + math.Max(0, p["dark"]+p["light"]), func() string <span class="cov8" title="1">{
+                        g.Organ = different(g.Organ, 8, r)
+                        return "体の奥に、不思議な光を宿す器官が現れた。"
+                }</span>},
+                {5 + math.Max(0, p["electric"]), func() string <span class="cov8" title="1">{
+                        g.Organ = 6
+                        g.Pattern = different(g.Pattern, 7, r)
+                        return "小さな機械のような器官が、静かに動きだした。"
+                }</span>},
+                {8 + math.Max(0, p["affection"]), func() string <span class="cov8" title="1">{
+                        g.Mouth = different(g.Mouth-1, 6, r) + 1
+                        g.Expression = different(g.Expression, 4, r)
+                        return "表情が変わった。どこか、うれしそうに見える。"
+                }</span>},
+                {8 + math.Max(0, p["mutation"]), func() string <span class="cov8" title="1">{
+                        g.Tentacles = different(g.Tentacles, 5, r)
+                        g.Tail = different(g.Tail, 6, r)
+                        return "ゆらゆら揺れる、新しい輪郭が確認された。"
+                }</span>},
+                {6 + math.Max(0, p["sensitivity"]), func() string <span class="cov8" title="1">{
+                        g.Wings = different(g.Wings, 5, r)
+                        g.Ears = different(g.Ears, 6, r)
+                        return "空気を感じる器官が、違うかたちになった。"
+                }</span>},
+                {6 + math.Max(0, p["cold"]), func() string <span class="cov8" title="1">{
+                        g.Ears = different(g.Ears, 6, r)
+                        g.Legs = different(g.Legs, 6, r)
+                        return "環境に適応するように、耳と足が変化した。"
+                }</span>},
+                {6, func() string <span class="cov8" title="1">{
+                        g.Size = different(g.Size-1, 3, r) + 1
+                        g.Pattern = different(g.Pattern, 7, r)
+                        return "体の大きさと模様が、ゆっくり変化した。"
+                }</span>},
+        }
+        <span class="cov8" title="1">if p["negative"] &gt; 8 &amp;&amp; p["stress"] &gt; 8 </span><span class="cov8" title="1">{
+                options = append(options, option{10 + p["negative"]*.4, func() string </span><span class="cov8" title="1">{
+                        if g.Horns == 5 &amp;&amp; g.Organ == 8 </span><span class="cov8" title="1">{
+                                g.Pattern = different(g.Pattern, 7, r)
+                        }</span> else<span class="cov8" title="1"> {
+                                g.Horns = 5
+                                g.Organ = 8
+                        }</span>
+                        <span class="cov8" title="1">return "刺激への適応から、独特な防御器官が生まれた。"</span>
+                }})
+        }
+        <span class="cov8" title="1">total := 0.0
+        for _, o := range options </span><span class="cov8" title="1">{
+                total += o.weight
+        }</span>
+        <span class="cov8" title="1">n := r.Float64() * total
+        for _, o := range options </span><span class="cov8" title="1">{
+                n -= o.weight
+                if n &lt;= 0 </span><span class="cov8" title="1">{
+                        return o.change()
+                }</span>
+        }
+        <span class="cov0" title="0">return options[0].change()</span>
+}
+func Clone(s State) State <span class="cov0" title="0">{ b, _ := json.Marshal(s); var c State; _ = json.Unmarshal(b, &amp;c); return c }</span>
+func Valid(g Gene) bool <span class="cov8" title="1">{
+        return g.Schema == 1 &amp;&amp; g.AssetVersion == 1 &amp;&amp; g.RendererVersion == 1 &amp;&amp; g.Egg &gt;= 1 &amp;&amp; g.Egg &lt;= 3 &amp;&amp; g.Body &gt;= 1 &amp;&amp; g.Body &lt;= 6 &amp;&amp; g.Size &gt;= 1 &amp;&amp; g.Size &lt;= 3 &amp;&amp; g.Palette &gt;= 0 &amp;&amp; g.Palette &lt; 12 &amp;&amp; g.Eyes &gt;= 1 &amp;&amp; g.Eyes &lt;= 8 &amp;&amp; g.EyeCount &gt;= 1 &amp;&amp; g.EyeCount &lt;= 5 &amp;&amp; g.Mouth &gt;= 1 &amp;&amp; g.Mouth &lt;= 6 &amp;&amp; g.Arms &gt;= 0 &amp;&amp; g.Arms &lt;= 6 &amp;&amp; g.Legs &gt;= 0 &amp;&amp; g.Legs &lt;= 5 &amp;&amp; g.Ears &gt;= 0 &amp;&amp; g.Ears &lt;= 5 &amp;&amp; g.Horns &gt;= 0 &amp;&amp; g.Horns &lt;= 5 &amp;&amp; g.Wings &gt;= 0 &amp;&amp; g.Wings &lt;= 4 &amp;&amp; g.Tail &gt;= 0 &amp;&amp; g.Tail &lt;= 5 &amp;&amp; g.Tentacles &gt;= 0 &amp;&amp; g.Tentacles &lt;= 4 &amp;&amp; g.Pattern &gt;= 0 &amp;&amp; g.Pattern &lt;= 6 &amp;&amp; g.Organ &gt;= 0 &amp;&amp; g.Organ &lt;= 8
+}</span>
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package store
+
+import (
+        "context"
+        "database/sql"
+        _ "embed"
+        "encoding/json"
+        "fmt"
+        _ "github.com/go-sql-driver/mysql"
+        "michica/internal/game"
+        "os"
+        "strings"
+        "time"
+)
+
+//go:embed schema.sql
+var schema string
+
+type Store struct {
+        DB      *sql.DB
+        Actions []game.Action
+        Limits  game.Limits
+}
+
+func Open(dsn string, actions []game.Action, limits game.Limits) (*Store, error) <span class="cov8" title="1">{
+        db, err := sql.Open("mysql", dsn)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">db.SetMaxOpenConns(20)
+        db.SetMaxIdleConns(5)
+        db.SetConnMaxLifetime(3 * time.Minute)
+        s := &amp;Store{db, actions, limits}
+        ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+        defer cancel()
+        for </span><span class="cov8" title="1">{
+                err = db.PingContext(ctx)
+                if err == nil </span><span class="cov8" title="1">{
+                        break</span>
+                }
+                <span class="cov0" title="0">select </span>{
+                case &lt;-ctx.Done():<span class="cov0" title="0">
+                        return nil, fmt.Errorf("database unavailable: %w", ctx.Err())</span>
+                case &lt;-time.After(time.Second):<span class="cov0" title="0"></span>
+                }
+        }
+        // A database advisory lock serializes bootstrap across API replicas.
+        <span class="cov8" title="1">conn, err := db.Conn(ctx)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">defer conn.Close()
+        var locked int
+        if err = conn.QueryRowContext(ctx, "SELECT GET_LOCK('michica_schema_v1',30)").Scan(&amp;locked); err != nil || locked != 1 </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("schema lock unavailable")
+        }</span>
+        <span class="cov8" title="1">defer conn.ExecContext(context.Background(), "SELECT RELEASE_LOCK('michica_schema_v1')")
+        for _, q := range strings.Split(schema, ";") </span><span class="cov8" title="1">{
+                if strings.TrimSpace(q) != "" </span><span class="cov8" title="1">{
+                        if _, err = conn.ExecContext(ctx, q); err != nil </span><span class="cov0" title="0">{
+                                return nil, fmt.Errorf("schema: %w", err)
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">for _, a := range actions </span><span class="cov8" title="1">{
+                b, _ := json.Marshal(a)
+                if _, err = conn.ExecContext(ctx, "INSERT INTO action_definitions(id,definition,updated_at) VALUES(?,?,UTC_TIMESTAMP(6)) ON DUPLICATE KEY UPDATE definition=VALUES(definition),updated_at=VALUES(updated_at)", a.ID, b); err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+        }
+        <span class="cov8" title="1">state, _ := json.Marshal(game.New(time.Now().UTC()))
+        _, err = conn.ExecContext(ctx, "INSERT IGNORE INTO rooms(id,name,creature_name,description,official,state,created_at) VALUES('observatory','はじまりの研究室','まだ名もないきみ','ここは、誰でも参加できる小さな研究室。どんな姿になるかは、みんなのお世話次第。',TRUE,?,UTC_TIMESTAMP(6))", state)
+        return s, err</span>
+}
+func LoadActions(path string) ([]game.Action, error) <span class="cov8" title="1">{
+        b, e := os.ReadFile(path)
+        if e != nil </span><span class="cov0" title="0">{
+                return nil, e
+        }</span>
+        <span class="cov8" title="1">var as []game.Action
+        if e = json.Unmarshal(b, &amp;as); e != nil </span><span class="cov0" title="0">{
+                return nil, e
+        }</span>
+        <span class="cov8" title="1">ids := map[string]bool{}
+        for _, a := range as </span><span class="cov8" title="1">{
+                if a.ID == "" || ids[a.ID] || a.Weight &lt;= 0 </span><span class="cov0" title="0">{
+                        return nil, fmt.Errorf("invalid/duplicate action %q", a.ID)
+                }</span>
+                <span class="cov8" title="1">ids[a.ID] = true</span>
+        }
+        <span class="cov8" title="1">_, e = game.Draw(as, game.New(time.Now()), time.Now(), game.RNG())
+        return as, e</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>

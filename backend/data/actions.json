@@ -1,0 +1,913 @@
+[
+  {
+    "id": "meat",
+    "name": "お肉をあげる",
+    "description": "こんがり焼けた、いいにおい。",
+    "category": "positive",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "nutrition": 9,
+      "strength": 4
+    },
+    "icon": "meat",
+    "animation": "eat",
+    "reaction": "小さな口でもぐもぐ。満足そうに目を細めた。",
+    "mood": "eat",
+    "mutationBoost": 0
+  },
+  {
+    "id": "vegetable",
+    "name": "野菜をあげる",
+    "description": "畑から届いた、緑のおすそわけ。",
+    "category": "positive",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "nutrition": 6,
+      "resistance": 6
+    },
+    "icon": "leaf",
+    "animation": "eat",
+    "reaction": "葉っぱをじっくり味わっている。",
+    "mood": "eat",
+    "mutationBoost": 0
+  },
+  {
+    "id": "fruit",
+    "name": "果物をあげる",
+    "description": "甘い果汁を、ひとくち。",
+    "category": "positive",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "nutrition": 6,
+      "affection": 4
+    },
+    "icon": "fruit",
+    "animation": "eat",
+    "reaction": "甘い香りに体がふるふる揺れた。",
+    "mood": "eat",
+    "mutationBoost": 0
+  },
+  {
+    "id": "candy",
+    "name": "お菓子をあげる",
+    "description": "包み紙の音に、もう夢中。",
+    "category": "neutral",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "nutrition": 3,
+      "activity": 8,
+      "stability": -3
+    },
+    "icon": "candy",
+    "animation": "eat",
+    "reaction": "包み紙まで気になっているようだ。",
+    "mood": "eat",
+    "mutationBoost": 0
+  },
+  {
+    "id": "spicy",
+    "name": "辛そうなものをあげる",
+    "description": "赤いけれど、どんな味？",
+    "category": "negative",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "stress": 7,
+      "resistance": 8,
+      "activity": 4
+    },
+    "icon": "spicy",
+    "animation": "surprise",
+    "reaction": "ぴょんと跳ねたあと、もう一口を見つめた。",
+    "mood": "surprise",
+    "mutationBoost": 0
+  },
+  {
+    "id": "bitter",
+    "name": "苦そうなものをあげる",
+    "description": "大人の味がするらしい。",
+    "category": "negative",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "stress": 4,
+      "resistance": 7,
+      "sensitivity": 4
+    },
+    "icon": "leaf",
+    "animation": "grumpy",
+    "reaction": "少し渋い顔。忘れられない味だったようだ。",
+    "mood": "grumpy",
+    "mutationBoost": 0
+  },
+  {
+    "id": "mushroom",
+    "name": "謎のキノコをあげる",
+    "description": "森の奥で、ぽうっと光っていた。",
+    "category": "unknown",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "mutation": 10,
+      "curiosity": 5
+    },
+    "icon": "mushroom",
+    "animation": "unknown",
+    "reaction": "体の内側で、何かがぽこぽこ反応している。",
+    "mood": "unknown",
+    "mutationBoost": 0.08
+  },
+  {
+    "id": "glowfruit",
+    "name": "発光する果実をあげる",
+    "description": "小さな星みたいな果実。",
+    "category": "unknown",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "light": 9,
+      "mutation": 5,
+      "nutrition": 4
+    },
+    "icon": "fruit",
+    "animation": "unknown",
+    "reaction": "薄い光が、体をゆっくり通り抜けた。",
+    "mood": "unknown",
+    "mutationBoost": 0.08
+  },
+  {
+    "id": "culture",
+    "name": "謎の培養液をあげる",
+    "description": "ラベルには「たぶん大丈夫」。",
+    "category": "unknown",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "mutation": 12,
+      "nutrition": 5,
+      "stability": -4
+    },
+    "icon": "flask",
+    "animation": "unknown",
+    "reaction": "研究員にもわからない音で返事をした。",
+    "mood": "unknown",
+    "mutationBoost": 0.08
+  },
+  {
+    "id": "pet",
+    "name": "やさしくなでる",
+    "description": "そっと、手のひらを近づけて。",
+    "category": "positive",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "affection": 10,
+      "stability": 5,
+      "stress": -4
+    },
+    "icon": "hand",
+    "animation": "pet",
+    "reaction": "手のひらに、そっと体をあずけてきた。",
+    "mood": "pet",
+    "mutationBoost": 0
+  },
+  {
+    "id": "hug",
+    "name": "抱きしめる",
+    "description": "どんな感触がするんだろう。",
+    "category": "positive",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "affection": 12,
+      "stability": 4
+    },
+    "icon": "heart",
+    "animation": "pet",
+    "reaction": "とくん、とくん。鼓動が伝わってきた。",
+    "mood": "pet",
+    "mutationBoost": 0
+  },
+  {
+    "id": "praise",
+    "name": "ほめてみる",
+    "description": "今日も、ここにいてえらい。",
+    "category": "positive",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "affection": 8,
+      "activity": 4
+    },
+    "icon": "star",
+    "animation": "happy",
+    "reaction": "得意げに、胸らしきところを張っている。",
+    "mood": "happy",
+    "mutationBoost": 0
+  },
+  {
+    "id": "play",
+    "name": "いっしょに遊ぶ",
+    "description": "小さなボールをころころ。",
+    "category": "positive",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "activity": 8,
+      "affection": 5,
+      "curiosity": 4
+    },
+    "icon": "ball",
+    "animation": "happy",
+    "reaction": "ボールを追いかけて、楽しそうに跳ねた。",
+    "mood": "happy",
+    "mutationBoost": 0
+  },
+  {
+    "id": "sing",
+    "name": "歌をうたう",
+    "description": "上手じゃなくても、届くかな。",
+    "category": "positive",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "sensitivity": 9,
+      "affection": 6
+    },
+    "icon": "music",
+    "animation": "dance",
+    "reaction": "知らないメロディーで歌い返してきた。",
+    "mood": "dance",
+    "mutationBoost": 0
+  },
+  {
+    "id": "nickname",
+    "name": "変な名前で呼ぶ",
+    "description": "今日だけの、ふしぎなあだ名。",
+    "category": "neutral",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "curiosity": 8,
+      "sensitivity": 4,
+      "stability": -2
+    },
+    "icon": "speech",
+    "animation": "confused",
+    "reaction": "首をかしげた。その名前、気に入った？",
+    "mood": "confused",
+    "mutationBoost": 0
+  },
+  {
+    "id": "funnyface",
+    "name": "変な顔を見せる",
+    "description": "研究員だって、ときにはおかしく。",
+    "category": "neutral",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "curiosity": 7,
+      "affection": 4
+    },
+    "icon": "face",
+    "animation": "confused",
+    "reaction": "さらに変な顔を返された気がする。",
+    "mood": "confused",
+    "mutationBoost": 0
+  },
+  {
+    "id": "tickle",
+    "name": "くすぐってみる",
+    "description": "こちょこちょ。そこは弱い？",
+    "category": "neutral",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "sensitivity": 8,
+      "activity": 5,
+      "stress": 2
+    },
+    "icon": "hand",
+    "animation": "happy",
+    "reaction": "小さな笑い声らしき音が聞こえた。",
+    "mood": "happy",
+    "mutationBoost": 0
+  },
+  {
+    "id": "ignore",
+    "name": "少しだけ見守る",
+    "description": "構わずにいると、どうする？",
+    "category": "negative",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "fear": 5,
+      "curiosity": 8,
+      "affection": -3
+    },
+    "icon": "eye",
+    "animation": "grumpy",
+    "reaction": "こちらの様子を、じっと観察している。",
+    "mood": "grumpy",
+    "mutationBoost": 0
+  },
+  {
+    "id": "workout",
+    "name": "筋トレしてみる",
+    "description": "小さな体に、大きな可能性。",
+    "category": "neutral",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "strength": 12,
+      "activity": 5,
+      "stress": 3
+    },
+    "icon": "dumbbell",
+    "animation": "workout",
+    "reaction": "腕がぷるぷる。昨日よりたくましいかも。",
+    "mood": "workout",
+    "mutationBoost": 0
+  },
+  {
+    "id": "dumbbell",
+    "name": "ダンベルを渡す",
+    "description": "持ち上げる？ それとも飾る？",
+    "category": "neutral",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "strength": 10,
+      "curiosity": 4
+    },
+    "icon": "dumbbell",
+    "animation": "workout",
+    "reaction": "持ち方から、独自に研究している。",
+    "mood": "workout",
+    "mutationBoost": 0
+  },
+  {
+    "id": "run",
+    "name": "走ってみる",
+    "description": "飼育室を、ぐるっと一周。",
+    "category": "positive",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "activity": 10,
+      "strength": 5,
+      "resistance": 3
+    },
+    "icon": "shoe",
+    "animation": "run",
+    "reaction": "風を切るように、元気に駆けまわった。",
+    "mood": "run",
+    "mutationBoost": 0
+  },
+  {
+    "id": "dance",
+    "name": "ダンスしてみる",
+    "description": "正解のステップは、ありません。",
+    "category": "neutral",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "activity": 7,
+      "sensitivity": 8
+    },
+    "icon": "music",
+    "animation": "dance",
+    "reaction": "見たことのないステップを披露してくれた。",
+    "mood": "dance",
+    "mutationBoost": 0
+  },
+  {
+    "id": "picturebook",
+    "name": "絵本を読む",
+    "description": "まだ知らない世界のはなし。",
+    "category": "positive",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "intelligence": 6,
+      "affection": 5,
+      "sensitivity": 5
+    },
+    "icon": "book",
+    "animation": "happy",
+    "reaction": "ページをめくる手を、不思議そうに見ている。",
+    "mood": "happy",
+    "mutationBoost": 0
+  },
+  {
+    "id": "hardbook",
+    "name": "難しい本を渡す",
+    "description": "読めなくても、何か伝わるかも。",
+    "category": "neutral",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "intelligence": 11,
+      "curiosity": 4,
+      "stress": 2
+    },
+    "icon": "book",
+    "animation": "confused",
+    "reaction": "難しいページで、なぜかうなずいている。",
+    "mood": "confused",
+    "mutationBoost": 0
+  },
+  {
+    "id": "math",
+    "name": "数学の問題を見せる",
+    "description": "1と1の、その先へ。",
+    "category": "neutral",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "intelligence": 12,
+      "stability": 3
+    },
+    "icon": "math",
+    "animation": "confused",
+    "reaction": "数字の並びに、不思議な規則を見つけたようだ。",
+    "mood": "confused",
+    "mutationBoost": 0
+  },
+  {
+    "id": "puzzle",
+    "name": "パズルを渡す",
+    "description": "ぴったりはまる、ひとつを探して。",
+    "category": "positive",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "intelligence": 8,
+      "curiosity": 8
+    },
+    "icon": "puzzle",
+    "animation": "happy",
+    "reaction": "完成形は、研究員の予想と少し違っていた。",
+    "mood": "happy",
+    "mutationBoost": 0
+  },
+  {
+    "id": "mirror",
+    "name": "鏡を見せる",
+    "description": "はじめまして。そこにいるのは？",
+    "category": "neutral",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "curiosity": 10,
+      "sensitivity": 4
+    },
+    "icon": "mirror",
+    "animation": "confused",
+    "reaction": "鏡の中の誰かに、挨拶をしている。",
+    "mood": "confused",
+    "mutationBoost": 0
+  },
+  {
+    "id": "dark",
+    "name": "部屋を暗くする",
+    "description": "暗がりで見えるものもある。",
+    "category": "negative",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "dark": 12,
+      "fear": 5,
+      "light": -5
+    },
+    "icon": "moon",
+    "animation": "sleep",
+    "reaction": "暗がりで、目がかすかに光った気がする。",
+    "mood": "sleep",
+    "mutationBoost": 0
+  },
+  {
+    "id": "light",
+    "name": "強い光を見せる",
+    "description": "まぶしい昼間の、ひとかけら。",
+    "category": "negative",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "light": 12,
+      "stress": 5,
+      "dark": -4
+    },
+    "icon": "sun",
+    "animation": "surprise",
+    "reaction": "まぶしそう。でも光をよく観察している。",
+    "mood": "surprise",
+    "mutationBoost": 0
+  },
+  {
+    "id": "cold",
+    "name": "少し涼しくする",
+    "description": "ひんやりした空気に包まれて。",
+    "category": "negative",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "cold": 12,
+      "resistance": 5,
+      "stress": 3
+    },
+    "icon": "snow",
+    "animation": "grumpy",
+    "reaction": "体をきゅっと縮めて、空気に慣れようとしている。",
+    "mood": "grumpy",
+    "mutationBoost": 0
+  },
+  {
+    "id": "warm",
+    "name": "少し暖かくする",
+    "description": "日だまりみたいな、ひと休み。",
+    "category": "positive",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "stability": 8,
+      "cold": -5,
+      "affection": 3
+    },
+    "icon": "sun",
+    "animation": "sleep",
+    "reaction": "ぽかぽかして、少し眠そうにしている。",
+    "mood": "sleep",
+    "mutationBoost": 0
+  },
+  {
+    "id": "oddmusic",
+    "name": "変な音楽を聴かせる",
+    "description": "拍子もジャンルも、よくわからない。",
+    "category": "unknown",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "sensitivity": 10,
+      "stability": -5,
+      "mutation": 4
+    },
+    "icon": "music",
+    "animation": "dance",
+    "reaction": "体の模様が、リズムに合わせて揺れた。",
+    "mood": "dance",
+    "mutationBoost": 0.08
+  },
+  {
+    "id": "sound",
+    "name": "不思議な音を聞かせる",
+    "description": "遠い海のような、宇宙のような。",
+    "category": "neutral",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "sensitivity": 10,
+      "curiosity": 7
+    },
+    "icon": "wave",
+    "animation": "confused",
+    "reaction": "どこか遠くに向けて、返事をしている。",
+    "mood": "confused",
+    "mutationBoost": 0
+  },
+  {
+    "id": "surprise",
+    "name": "びっくりさせる",
+    "description": "そっと近づいて、わっ。",
+    "category": "negative",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "fear": 12,
+      "stress": 6,
+      "sensitivity": 5
+    },
+    "icon": "surprise",
+    "animation": "surprise",
+    "reaction": "目をまんまるにした。音に敏感になったようだ。",
+    "mood": "surprise",
+    "mutationBoost": 0
+  },
+  {
+    "id": "upside",
+    "name": "逆さまにしてみる",
+    "description": "いつもと違う、世界の見え方。",
+    "category": "negative",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "fear": 6,
+      "adaptation": 10,
+      "stability": -4
+    },
+    "icon": "flip",
+    "animation": "confused",
+    "reaction": "世界の上下を、考え直しているようだ。",
+    "mood": "confused",
+    "mutationBoost": 0
+  },
+  {
+    "id": "video",
+    "name": "奇妙な映像を見せる",
+    "description": "繰り返す模様、知らない色。",
+    "category": "unknown",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "sensitivity": 8,
+      "mutation": 7,
+      "intelligence": 4
+    },
+    "icon": "screen",
+    "animation": "unknown",
+    "reaction": "映像にはない模様が、体に浮かびかけた。",
+    "mood": "unknown",
+    "mutationBoost": 0.08
+  },
+  {
+    "id": "chemical",
+    "name": "謎の薬品をあげる",
+    "description": "研究室の奥で見つけた小瓶。",
+    "category": "unknown",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "mutation": 14,
+      "stability": -5,
+      "resistance": 4
+    },
+    "icon": "flask",
+    "animation": "unknown",
+    "reaction": "未知の反応が、体内で進んでいる。",
+    "mood": "unknown",
+    "mutationBoost": 0.08
+  },
+  {
+    "id": "spore",
+    "name": "怪しい胞子を見せる",
+    "description": "ふわりと舞う、森のかけら。",
+    "category": "unknown",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "mutation": 9,
+      "adaptation": 8
+    },
+    "icon": "mushroom",
+    "animation": "unknown",
+    "reaction": "小さな芽のようなものが見えた気がする。",
+    "mood": "unknown",
+    "mutationBoost": 0.08
+  },
+  {
+    "id": "crystal",
+    "name": "未知の結晶を渡す",
+    "description": "手の中で、静かに震えている。",
+    "category": "unknown",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "mutation": 9,
+      "light": 7,
+      "sensitivity": 4
+    },
+    "icon": "crystal",
+    "animation": "unknown",
+    "reaction": "結晶と体が、同じリズムで光った。",
+    "mood": "unknown",
+    "mutationBoost": 0.08
+  },
+  {
+    "id": "electric",
+    "name": "微弱な電気を流す",
+    "description": "ぴりっと、小さな刺激。",
+    "category": "negative",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "electric": 14,
+      "stress": 5,
+      "resistance": 5
+    },
+    "icon": "bolt",
+    "animation": "surprise",
+    "reaction": "体の表面に、細い光の筋が走った。",
+    "mood": "surprise",
+    "mutationBoost": 0
+  },
+  {
+    "id": "beam",
+    "name": "不思議な光を当てる",
+    "description": "虹にはない色の、ひかり。",
+    "category": "unknown",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "light": 10,
+      "mutation": 10
+    },
+    "icon": "star",
+    "animation": "unknown",
+    "reaction": "影まで、少し違うかたちになっている。",
+    "mood": "unknown",
+    "mutationBoost": 0.08
+  },
+  {
+    "id": "frequency",
+    "name": "謎の周波数を聞かせる",
+    "description": "耳には聞こえない、はずだけど。",
+    "category": "unknown",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "electric": 8,
+      "sensitivity": 11,
+      "mutation": 5
+    },
+    "icon": "wave",
+    "animation": "confused",
+    "reaction": "聞こえない音に、たしかに反応している。",
+    "mood": "confused",
+    "mutationBoost": 0.08
+  },
+  {
+    "id": "cell",
+    "name": "未知の細胞をあげる",
+    "description": "はるか遠くから来た、生命の粒。",
+    "category": "unknown",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "mutation": 16,
+      "adaptation": 6,
+      "stability": -6
+    },
+    "icon": "cell",
+    "animation": "unknown",
+    "reaction": "体の中に、新しい何かが溶けこんだ。",
+    "mood": "unknown",
+    "mutationBoost": 0.08
+  },
+  {
+    "id": "box",
+    "name": "怪しい箱を開ける",
+    "description": "箱の中身は、開けてから。",
+    "category": "unknown",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "curiosity": 12,
+      "mutation": 7,
+      "fear": 4
+    },
+    "icon": "box",
+    "animation": "surprise",
+    "reaction": "箱は空っぽ。でも、何かが変わった。",
+    "mood": "surprise",
+    "mutationBoost": 0.08
+  },
+  {
+    "id": "meteor",
+    "name": "宇宙の石を渡す",
+    "description": "長い旅をしてきた、小さな石。",
+    "category": "unknown",
+    "weight": 10,
+    "condition": {},
+    "effects": {
+      "mutation": 11,
+      "intelligence": 5,
+      "electric": 4
+    },
+    "icon": "meteor",
+    "animation": "unknown",
+    "reaction": "見知らぬ空を、思い出すように見上げた。",
+    "mood": "unknown",
+    "mutationBoost": 0.08
+  },
+  {
+    "id": "stardust",
+    "name": "星くずをわけあう",
+    "description": "ほんの一瞬だけ、届いた贈りもの。",
+    "category": "special",
+    "weight": 0.08,
+    "condition": {},
+    "effects": {
+      "mutation": 18,
+      "light": 10
+    },
+    "icon": "star",
+    "animation": "unknown",
+    "reaction": "いつもとは違う、特別な時間が流れた。",
+    "mood": "wonder",
+    "mutationBoost": 0.2
+  },
+  {
+    "id": "organ-song",
+    "name": "光の器官と歌う",
+    "description": "体の奥から、小さな返事。",
+    "category": "special",
+    "weight": 4,
+    "condition": {
+      "hatched": true,
+      "organ": 1
+    },
+    "effects": {
+      "sensitivity": 12,
+      "affection": 10
+    },
+    "icon": "music",
+    "animation": "unknown",
+    "reaction": "いつもとは違う、特別な時間が流れた。",
+    "mood": "wonder",
+    "mutationBoost": 0.2
+  },
+  {
+    "id": "fear-letter",
+    "name": "こわい夢の絵を描く",
+    "description": "その記憶も、きみの一部。",
+    "category": "special",
+    "weight": 4,
+    "condition": {
+      "hatched": true,
+      "param": "fear",
+      "minValue": 25
+    },
+    "effects": {
+      "fear": -6,
+      "sensitivity": 15,
+      "intelligence": 6
+    },
+    "icon": "book",
+    "animation": "unknown",
+    "reaction": "いつもとは違う、特別な時間が流れた。",
+    "mood": "wonder",
+    "mutationBoost": 0.2
+  },
+  {
+    "id": "old-memory",
+    "name": "昔の姿を見せる",
+    "description": "変わったところ、変わらないところ。",
+    "category": "special",
+    "weight": 4,
+    "condition": {
+      "minTotal": 40
+    },
+    "effects": {
+      "intelligence": 10,
+      "stability": 10
+    },
+    "icon": "mirror",
+    "animation": "unknown",
+    "reaction": "いつもとは違う、特別な時間が流れた。",
+    "mood": "wonder",
+    "mutationBoost": 0.2
+  },
+  {
+    "id": "anniversary",
+    "name": "誕生をお祝いする",
+    "description": "いっしょに過ごした日々のために。",
+    "category": "special",
+    "weight": 3,
+    "condition": {
+      "minDays": 7
+    },
+    "effects": {
+      "affection": 15,
+      "sensitivity": 8
+    },
+    "icon": "candy",
+    "animation": "unknown",
+    "reaction": "いつもとは違う、特別な時間が流れた。",
+    "mood": "wonder",
+    "mutationBoost": 0.2
+  },
+  {
+    "id": "winter-star",
+    "name": "冬の星を見上げる",
+    "description": "冷たい夜に、遠くの光。",
+    "category": "special",
+    "weight": 3,
+    "condition": {
+      "month": 12
+    },
+    "effects": {
+      "cold": 10,
+      "light": 10,
+      "curiosity": 10
+    },
+    "icon": "snow",
+    "animation": "unknown",
+    "reaction": "いつもとは違う、特別な時間が流れた。",
+    "mood": "wonder",
+    "mutationBoost": 0.2
+  }
+]
