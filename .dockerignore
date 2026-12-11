@@ -13,3 +13,7 @@ coverage
 **/__pycache__
 **/*.pyc
 **/.venv
+
+# Kubernetes credentials and local verification artifacts
+res/**/.local
+.tools

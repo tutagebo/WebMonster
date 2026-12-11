@@ -25,6 +25,8 @@ Linux/macOSでは `.env.example` を `.env` にコピーし、DBパスワード2
 停止は `docker compose down`。DBは `mysql_data` ボリュームに残ります。`down -v` はDBを削除するため、通常の停止には使いません。
 Dockerでの実行・復元試験を含む確認状況は [検証記録](docs/testing/VERIFICATION.md) を参照してください。
 
+Kubernetes / K3s での起動は [Kubernetes 実行基盤](res/main/README.md) を参照してください。
+
 ## 遊び方
 
 1. 初回はお世話4回分が溜まっています。残数があれば続けて使え、4時間ごとに1回分ずつ最大4回分まで回復します。

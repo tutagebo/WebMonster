@@ -83,3 +83,9 @@ python tools/smoke.py --url http://localhost:8080
 
 使い捨ての `example.test` アカウントと研究室を実際に作成します。ローカルまたは専用検証デプロイに対して実行してください。
 公開URLでは実機Safari、SNSクローラーによるOGP取得、Web Share、HTTPSのSecure Cookieを確認します。
+
+## Kubernetes での運用
+
+初回配置、イメージ更新、Secret 保持、PVC、ログ、maintenance、dump は [Kubernetes 実行基盤](../../res/main/README.md) を参照してください。
+Compose 用の既存ボリュームは流用・削除せず、Kubernetes 用の PVC を別に作成します。既存データが必要な場合はバックアップ・別環境での復元確認を経て移行します。
+実施済みの範囲は [Kubernetes 対応記録](../testing/reports/2026-12-09-kubernetes.md) に記載しています。

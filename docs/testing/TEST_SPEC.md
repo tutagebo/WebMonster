@@ -78,7 +78,7 @@ docker compose -f compose.test.yaml down -v
 
 `michica-tests` 専用プロジェクトのMySQLを使用します。テスト用イメージのビルドでフロントエンドのテストと本番ビルドを行い、その後Goテストを実行します。前半が失敗するとイメージのビルドが失敗します。後半はGoテストの終了コードを返します。
 
-この環境ではDocker Engineがないため、Composeは設定検証まで実施しています。コンテナ内での実行は未検証です。
+2026年12月9日に専用Compose環境でコンテナ内の試験を実行し成功しました。実施環境とKubernetesの確認範囲は [対応記録](reports/2026-12-09-kubernetes.md) を参照してください。
 
 ### 対象を絞って実行・レポートを作成
 
@@ -263,3 +263,8 @@ API結合テストを絞る場合もDSNが必要です。PowerShellではパス�
 - カバレッジは未検証箇所を探す指標として使い、現時点ではパーセントによる合否閾値を設けないこと。
 
 画面テストは認証フォーム・研究室編集フォーム・共有ダイアログ・表示設定の全操作を網羅していません。React側Canvas合成の画素比較、CSSレイアウト、実機Safari、HTTPSのSecure Cookie送受信、SNSクローラー、バックアップ復元、分散負荷・障害注入試験は、この自動テスト一式の範囲外です。実施状況は検証記録を参照してください。
+
+## 8. Kubernetes 実行基盤
+
+[res/main の検証手順](../../res/main/README.md) で、Bash 構文、local / production の Kustomize 展開、`res/main/tests/` の20件を実行します。Python 3、PyYAML、kubectl が必要です。
+起動スクリプトのテストは Docker / K3s / sudo をモック化します。実クラスタへの配置・NetworkPolicy の実効性・PVC の再接続・HTTPS・アプリの配信経路は別途実機で確認し、[結果記録](reports/2026-12-09-kubernetes.md) に実施範囲を分けて残します。

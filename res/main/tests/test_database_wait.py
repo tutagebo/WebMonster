@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise both DB init scripts without a cluster: python3 res/main/tests/test_database_wait.py.
+"""Exercise the DB init script without a cluster: python3 res/main/tests/test_database_wait.py.
 
 Uses the host's timeout command with a shortened duration and a fake MySQL client.
 """
@@ -14,8 +14,7 @@ import unittest
 
 REPO = Path(__file__).resolve().parents[3]
 MANIFESTS = (
-    REPO / 'res/main/k8s/apps/powerid/api-patch.yaml',
-    REPO / 'res/k3s-simple/api.yaml',
+    REPO / 'res/main/k8s/apps/michica/api-patch.yaml',
 )
 TIMEOUT = shutil.which('timeout')
 MOCK = '''#!/usr/bin/env python3
@@ -50,7 +49,7 @@ def wait_script(manifest):
 @unittest.skipUnless(TIMEOUT, 'GNU timeout is required')
 class DatabaseWaitTests(unittest.TestCase):
     def run_wait(self, manifest, mode):
-        with tempfile.TemporaryDirectory(prefix='powerid-db-wait-') as temporary:
+        with tempfile.TemporaryDirectory(prefix='michica-db-wait-') as temporary:
             state = Path(temporary)
             for name in ('mysql', 'timeout', 'sleep'):
                 executable = state / name
@@ -59,7 +58,7 @@ class DatabaseWaitTests(unittest.TestCase):
             env = dict(os.environ, PATH=str(state) + os.pathsep + os.environ['PATH'],
                        WAIT_TEST_STATE=str(state), WAIT_TEST_TIMEOUT=TIMEOUT,
                        WAIT_TEST_MODE=mode, MYSQL_HOST='db', MYSQL_PORT='3306',
-                       MYSQL_USER='binbin', MYSQL_DATABASE='binbin', MYSQL_PWD='test-secret')
+                       MYSQL_USER='michica', MYSQL_DATABASE='michica', MYSQL_PWD='test-secret')
             result = subprocess.run(['sh', '-ec', wait_script(manifest)], env=env,
                                     text=True, capture_output=True, timeout=3)
             calls = [json.loads(line) for line in (state / 'mysql.jsonl').read_text().splitlines()]
@@ -74,8 +73,8 @@ class DatabaseWaitTests(unittest.TestCase):
                 result, calls = self.run_wait(manifest, 'ready')
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(len(calls), 1)
-                for argument in ('--host=db', '--port=3306', '--user=binbin',
-                                 '--database=binbin', '--execute=SELECT 1'):
+                for argument in ('--host=db', '--port=3306', '--user=michica',
+                                 '--database=michica', '--execute=SELECT 1'):
                     self.assertIn(argument, calls[0])
 
     def test_database_becoming_ready_succeeds_after_retry(self):

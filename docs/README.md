@@ -11,6 +11,7 @@
 | 環境変数を設定する | [CONFIGURATION](reference/CONFIGURATION.md) |
 | APIの入口・公開型・エラーを調べる | [API](reference/API.md) |
 | 素材の由来・ライセンスを調べる | [ASSETS](reference/ASSETS.md) |
+| Kubernetes / K3s へ配置する | [Kubernetes 実行基盤](../res/main/README.md) |
 | 公開、更新、監視、バックアップ、復元を行う | [RUNBOOK](operations/RUNBOOK.md) |
 | テストの前提・操作・合格条件を確認する | [TEST_SPEC](testing/TEST_SPEC.md) |
 | 実際に何を検証したか確認する | [検証記録](testing/VERIFICATION.md)、[保守性整理の記録](testing/reports/2026-12-09-maintainability.md) |

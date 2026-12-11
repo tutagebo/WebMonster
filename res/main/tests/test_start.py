@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run without a cluster: python3 res/main/tests/test_start.py.
 
-Set POWERID_TEST_KUBECTL to a kubectl executable to also exercise real Kustomize.
+Set MICHICA_TEST_KUBECTL to a kubectl executable to also exercise real Kustomize.
 All Docker, K3s, sudo, network and cluster operations are replaced with fakes.
 """
 import json
@@ -31,6 +31,8 @@ if name=='curl':
     target.write_text('#!/bin/sh\nprintf \'%s\\n\' "$@" > "$MOCK_STATE/install-args"\ncp "$MOCK_BIN/curl" "$MOCK_BIN/k3s"\nchmod 755 "$MOCK_BIN/k3s"\n')
     sys.exit(0)
 if name=='docker':
+    if args[:3]==['image','save','--help'] and os.environ.get('PLATFORM_SAVE'): print('--platform string')
+    if args[:1]==['version']: print('linux/amd64')
     if args[0]=='build' and os.environ.get('BUILD_FAIL'): sys.exit(7)
     if args[0]=='save': sys.stdout.buffer.write(b'mocked-image-archive')
     sys.exit(0)
@@ -43,7 +45,7 @@ args=args[1:]
 assert args[:4]==['--kubeconfig','/etc/rancher/k3s/k3s.yaml','--server','https://127.0.0.1:6443'], args
 args=args[4:]
 if args[:1]==['-n']:
-    assert args[1]=='powerid-local'
+    assert args[1]=='michica-local'
     args=args[2:]
 p=state_dir/'cluster.json'
 state=json.loads(p.read_text()) if p.exists() else {'namespace':False,'secrets':{},'pvc':False}
@@ -56,7 +58,7 @@ elif args[0]=='wait': print('node/mock-node condition met')
 elif args[:2]==['get','storageclass']:
     if not os.environ.get('NO_STORAGE'): print('local-path')
 elif args[:2]==['get','namespace']:
-    if state['namespace']: print('namespace/powerid-local')
+    if state['namespace']: print('namespace/michica-local')
 elif args[:2]==['get','pvc']:
     if state['pvc']: print('persistentvolumeclaim/data-db-0')
 elif args[:2]==['get','secret']:
@@ -66,7 +68,7 @@ elif args[:2]==['get','secret']:
         field=args[-1].split('.data.',1)[1].rstrip('}')
         print(state['secrets'].get(args[2],{}).get(field,''),end='')
 elif args[0]=='kustomize':
-    real=os.environ.get('POWERID_TEST_KUBECTL')
+    real=os.environ.get('MICHICA_TEST_KUBECTL')
     if real:
         run=subprocess.run([real,'kustomize',args[1]],text=True,capture_output=True)
         if run.returncode: sys.stderr.write(run.stderr); sys.exit(run.returncode)
@@ -93,13 +95,6 @@ elif args[0]=='apply':
     else: state['pvc']=True
     save()
     print('configured')
-elif args[0]=='exec':
-    assert args[1:5]==['-i','statefulset/db','-c','mysql'],args
-    seed=sys.stdin.read()
-    assert 'powerid_demo_seed_runs' in seed
-    (state_dir/'seed.sql').write_text(seed)
-    if os.environ.get('SEED_FAIL'): sys.exit(8)
-    print(json.dumps({'status':'Demo data inserted','dataset':{}}))
 elif args[:2]==['rollout','status']: print('successfully rolled out')
 elif args[0]=='port-forward': print('Forwarding from 127.0.0.1')
 else: sys.exit('unexpected kubectl arguments: '+repr(args))
@@ -108,13 +103,12 @@ else: sys.exit('unexpected kubectl arguments: '+repr(args))
 class StartTests(unittest.TestCase):
     def setUp(self):
         compile(MOCK, "mock-command", "exec")
-        self.temp = tempfile.TemporaryDirectory(prefix='powerid-start-test-')
+        self.temp = tempfile.TemporaryDirectory(prefix='michica-start-test-')
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.repo = self.root / 'repository with spaces'
         self.main = self.repo / 'res/main'
         shutil.copytree(MAIN, self.main, ignore=shutil.ignore_patterns('.local', 'tests', 'node_modules'))
-        shutil.copytree(MAIN.parent / 'testdata', self.repo / 'res/testdata', ignore=shutil.ignore_patterns('tests'))
         for name in ('backend', 'frontend'):
             target = self.repo / name / 'Dockerfile'
             target.parent.mkdir(parents=True)
@@ -145,26 +139,27 @@ class StartTests(unittest.TestCase):
         self.assertFalse(any(c[:2] == ['docker', 'build'] for c in self.calls()))
 
     def test_fresh_start_and_forward(self):
-        result = self.run_start('--port', '18088', '--admin-email', 'stage@example.test')
+        result = self.run_start('--port', '18088')
         app = self.credentials / 'app.env'
         values = dict(line.split('=', 1) for line in app.read_text().splitlines())
-        self.assertEqual(values['BOOTSTRAP_ADMIN_EMAIL'], 'stage@example.test')
-        self.assertEqual(len(values['BOOTSTRAP_ADMIN_PASSWORD']), 24)
-        self.assertEqual(len(values['WORKOUT_TOKEN_KEY']), 64)
+        self.assertEqual(set(values), {'MYSQL_PASSWORD', 'RATE_LIMIT_SECRET'})
+        self.assertEqual(len(values['MYSQL_PASSWORD']), 48)
+        self.assertEqual(len(values['RATE_LIMIT_SECRET']), 64)
         self.assertEqual(app.stat().st_mode & 0o777, 0o600)
         self.assertEqual(self.credentials.stat().st_mode & 0o777, 0o700)
-        self.assertNotIn(values['BOOTSTRAP_ADMIN_PASSWORD'], result.stdout + result.stderr)
+        self.assertNotIn(values['MYSQL_PASSWORD'], result.stdout + result.stderr)
+        self.assertNotIn(values['RATE_LIMIT_SECRET'], result.stdout + result.stderr)
         calls = self.calls()
         self.assertTrue(any('18088:80' in c and '--address=127.0.0.1' in c for c in calls))
         self.assertTrue(any('statefulset/db' in c for c in calls))
         rendered = (self.state / 'rendered.yaml').read_text()
-        self.assertIn('APP_ORIGIN', rendered)
+        self.assertIn('PUBLIC_URL', rendered)
         self.assertIn('http://localhost:18088', rendered)
         self.assertNotIn('replace-me', rendered)
         self.assertFalse(list(self.credentials.glob('run.*')))
-        if self.env.get('POWERID_TEST_KUBECTL'):
-            self.assertRegex(rendered, r'image: powerid-api:local-')
-            self.assertRegex(rendered, r'image: powerid-frontend:local-')
+        if self.env.get('MICHICA_TEST_KUBECTL'):
+            self.assertRegex(rendered, r'image: michica-api:local-')
+            self.assertRegex(rendered, r'image: michica-frontend:local-')
 
     def test_rerun_reuses_credentials_and_changes_image_tag(self):
         self.run_start('--no-port-forward')
@@ -186,7 +181,7 @@ class StartTests(unittest.TestCase):
     def test_changed_database_password_is_rejected(self):
         self.run_start('--no-port-forward')
         p = self.credentials / 'database.env'
-        p.write_text('MYSQL_ROOT_PASSWORD=changed-password\n')
+        p.write_text('MYSQL_ROOT_PASSWORD=' + 'a'*48 + '\n')
         (self.state / 'calls.jsonl').unlink()
         result = self.run_start('--no-port-forward', success=False)
         self.assertIn('既存Secretと異なります', result.stderr)
@@ -216,7 +211,7 @@ class StartTests(unittest.TestCase):
                         path.write_text(content)
                     path = self.credentials / filename
                     path.write_text('\n'.join(
-                        key + '=changed-password' if line.startswith(key + '=') else line
+                        key + '=' + 'b'*48 if line.startswith(key + '=') else line
                         for line in path.read_text().splitlines()) + '\n')
                     (self.state / 'calls.jsonl').unlink()
                     result = self.run_start('--no-port-forward', success=False)
@@ -265,26 +260,38 @@ class StartTests(unittest.TestCase):
         self.assertEqual(args, ['server', '--disable=traefik', '--disable=servicelb'])
         self.assertEqual(sum(c[0] == 'curl' for c in self.calls()), 1)
 
-    def test_seed_runs_after_rollout(self):
+    def test_builds_both_images_from_repository_root(self):
+        self.run_start('--no-port-forward', OPERATOR_CONTACT='検証用の運営者')
+        builds = [c for c in self.calls() if c[:2] == ['docker', 'build']]
+        self.assertEqual(len(builds), 2)
+        for call, name in zip(builds, ('backend', 'frontend')):
+            self.assertEqual(call[-1], str(self.repo))
+            self.assertIn(str(self.repo / name / 'Dockerfile'), call)
+            self.assertIn('VITE_OPERATOR_CONTACT=検証用の運営者', call)
+
+    def test_platform_export_is_used_when_supported(self):
+        self.run_start('--no-port-forward', PLATFORM_SAVE='1')
+        save = next(c for c in self.calls() if c[:2] == ['docker', 'save'])
+        self.assertEqual(save[2:4], ['--platform', 'linux/amd64'])
+
+    def test_invalid_or_shell_values_stop_without_execution(self):
         self.run_start('--no-port-forward')
-        calls=self.calls()
-        seed=next(i for i,c in enumerate(calls) if 'exec' in c)
-        frontend=next(i for i,c in enumerate(calls) if 'rollout' in c and 'deployment/frontend' in c)
-        self.assertGreater(seed,frontend)
-        self.assertIn('@demo_users=100', (self.state/'seed.sql').read_text())
-
-    def test_no_seed_skips_fixture(self):
-        self.run_start('--no-seed','--no-port-forward')
-        self.assertFalse(any('exec' in c for c in self.calls()))
-
-    def test_seed_failure_stops_before_port_forward(self):
-        self.run_start(success=False,SEED_FAIL='1')
-        self.assertFalse(any('port-forward' in c for c in self.calls()))
-        self.assertFalse(list(self.credentials.glob('run.*')))
+        app = self.credentials / 'app.env'
+        original = app.read_text()
+        for bad in ('short', '"' + 'a'*64 + '"', '$(touch ' + str(self.root / 'injected') + ')'):
+            with self.subTest(value=bad):
+                app.write_text(original.replace(original.splitlines()[0], 'MYSQL_PASSWORD=' + bad))
+                (self.state / 'calls.jsonl').unlink()
+                self.run_start('--no-port-forward', success=False)
+                self.assert_no_build()
+                self.assertFalse((self.root / 'injected').exists())
+        app.write_text(original + 'MYSQL_PASSWORD=' + 'a'*48 + '\n')
+        self.run_start('--no-port-forward', success=False)
+        self.assert_no_build()
 
     def test_invalid_arguments_and_help_do_not_contact_cluster(self):
         self.run_start('--port', '0', success=False)
-        self.run_start('--admin-email', success=False)
+        self.run_start('--unknown', success=False)
         self.run_start('--port', success=False)
         self.run_start('--help')
         self.assertEqual(self.calls(), [])

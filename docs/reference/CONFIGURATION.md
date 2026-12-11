@@ -44,3 +44,10 @@ Composeでは `TRUST_PROXY=true` とコンテナ内の素材・HTMLパスを設�
 - `SIMULATION_REPORT`：Go長期シミュレーションのJSON出力先。実行ディレクトリからの相対パスまたは絶対パス。
 
 ストック設定を運用途中で変える場合、残数の上限補正と既存 `refill_at` の扱いを検証環境で確認してください。現在の設定変更には全参加者の予定時刻を一括再計算する専用移行はありません。
+
+## Kubernetes / K3s
+
+[res/main](../../res/main/README.md) は `.env` を自動読込しません。`apps/michica/app.env` と `database-config` から ConfigMap を生成し、DB パスワードと `RATE_LIMIT_SECRET` は別途 Secret に入れます。
+API の `DATABASE_DSN` は ConfigMap の DB 名・ユーザーと Secret のパスワードから構成します。root パスワードは MySQL にだけ渡します。
+`start.sh --port` は `PUBLIC_URL=http://localhost:<port>` を生成します。本番 overlay の `PUBLIC_URL` と Ingress のホストを一致させ、`COOKIE_SECURE=true` を維持します。
+`OPERATOR_CONTACT` は環境変数で起動スクリプトへ渡すビルド専用値です。両 Dockerfile へ反映します。

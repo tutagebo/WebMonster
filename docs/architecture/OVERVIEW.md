@@ -16,6 +16,11 @@ flowchart LR
 Composeでホストに公開するのはNginxのみです。APIとDBは内部ネットワークで接続し、DBを共有する複数APIでも育成状態を整合させます。
 接続元IPの扱い、公開Origin、Cookieは [設定リファレンス](../reference/CONFIGURATION.md) を参照してください。
 
+## Kubernetes 実行基盤
+
+`res/main/k8s/` は共通 Web/API、MySQL・Ingress の Component、MICHICA 固有の環境設定、local / production overlay を管理します。単一ノード K3s 向けのビルド・イメージ取込・Secret 保持・配置は `res/main/start.sh` です。
+Kubernetes では `frontend:80` → `backend:8081` → `db:3306` と接続し、DB は PVC を使用します。公開入口と設定は [Kubernetes 手順](../../res/main/README.md) を参照してください。
+
 ## フロントエンド
 
 | 配置 | 担当 |

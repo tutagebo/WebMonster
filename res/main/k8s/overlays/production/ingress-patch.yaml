@@ -9,10 +9,10 @@ metadata:
 spec:
   tls:
     - hosts:
-        - bnbn.nattoufu.com
+        - michica.example.com
       secretName: site-tls
   rules:
-    - host: bnbn.nattoufu.com
+    - host: michica.example.com
       http:
         paths:
           - path: /

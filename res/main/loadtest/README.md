@@ -1,3 +1,5 @@
+> このディレクトリは元の PowerID 用です。MICHICA の API・データ形式には未移植で、MICHICA の検証結果には使いません。現在の起動手順は [res/main](../README.md) を参照してください。
+
 # PowerID 負荷測定
 
 ComposeとK3sの条件を揃える場合は [比較実験用構成](../../comparison/README.md) を使います。サーバーPC上で共通条件を準備し、このランナーを呼び出せます。

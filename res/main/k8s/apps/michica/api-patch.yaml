@@ -12,7 +12,7 @@ spec:
     spec:
       initContainers:
         - name: wait-for-database
-          image: mysql:8.4.13
+          image: mysql:8.4
           command:
             - sh
             - -ec
@@ -64,11 +64,22 @@ spec:
               port: http
             periodSeconds: 5
             timeoutSeconds: 3
-          volumeMounts:
-            - name: title-imports
-              mountPath: /app/imports
-              readOnly: true
-      volumes:
-        - name: title-imports
-          configMap:
-            name: title-imports
+          envFrom:
+            - configMapRef:
+                name: database-config
+            - configMapRef:
+                name: app-config
+          env:
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: MYSQL_PASSWORD
+            - name: RATE_LIMIT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: RATE_LIMIT_SECRET
+            # Kubernetes expands these after envFrom and MYSQL_PASSWORD.
+            - name: DATABASE_DSN
+              value: "$(MYSQL_USER):$(MYSQL_PASSWORD)@tcp(db:3306)/$(MYSQL_DATABASE)?parseTime=true&loc=UTC&charset=utf8mb4"

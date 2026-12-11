@@ -76,3 +76,8 @@ Pop-Location
 ```
 
 準備済み環境はローカル開発用資格情報を使用します。公開運用は [RUNBOOK](../operations/RUNBOOK.md) のCompose構成を使用してください。
+
+## Kubernetes / K3s で実行
+
+[res/main の手順](../../res/main/README.md) を使用します。既存の単一ノード K3s なら `bash res/main/start.sh --port 18088` で、ビルド・Secret 初回生成・配置・起動待機・localhost 接続を行います。
+このコマンドは Compose と異なる Namespace / PVC を使い、ルートの `.env` は読み込みません。ホストへ K3s を新規導入する場合の条件と影響も同手順を確認してください。

@@ -1,11 +1,11 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-namespace: powerid
+namespace: michica
 
 resources:
   - namespace.yaml
-  - ../../apps/powerid
+  - ../../apps/michica
 
 components:
   - ../../components/ingress
@@ -13,17 +13,17 @@ components:
 images:
   # Replace with immutable tags or digests published to your registry.
   - name: site-api
-    newName: registry.example.com/powerid/api
+    newName: registry.example.com/michica/api
     newTag: replace-me
   - name: site-frontend
-    newName: registry.example.com/powerid/frontend
+    newName: registry.example.com/michica/frontend
     newTag: replace-me
 
 configMapGenerator:
   - name: app-config
     behavior: merge
     literals:
-      - APP_ORIGIN=https://bnbn.nattoufu.com
+      - PUBLIC_URL=https://michica.example.com
       - COOKIE_SECURE=true
   - name: nginx-real-ip
     files:

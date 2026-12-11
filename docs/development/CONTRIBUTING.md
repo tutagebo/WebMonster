@@ -46,6 +46,7 @@ v1は64×64の透過パーツを128×128に合成し、最近傍法で拡大し�
 | APIの入口、型、入力・権限制約 | [API](../reference/API.md)、`types.ts`、関連テスト |
 | 保存形式、移行、排他 | [DATA](../architecture/DATA.md)、[RUNBOOK](../operations/RUNBOOK.md) |
 | ゲーム仕様・回復・抽選・進化 | [OVERVIEW](../architecture/OVERVIEW.md)、[TEST_SPEC](../testing/TEST_SPEC.md) |
+| Kubernetes 構成・起動スクリプト | [res/main](../../res/main/README.md)、基盤テスト、[RUNBOOK](../operations/RUNBOOK.md)、[CONFIGURATION](../reference/CONFIGURATION.md) |
 | 公開、更新、復旧、定期保守 | [RUNBOOK](../operations/RUNBOOK.md) |
 | 試験手順・実施結果 | [TEST_SPEC](../testing/TEST_SPEC.md) / `docs/testing/reports/` |
 

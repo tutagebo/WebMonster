@@ -1,0 +1,2 @@
+# Keep Bash scripts executable from WSL after Windows checkouts.
+res/main/**/*.sh text eol=lf
